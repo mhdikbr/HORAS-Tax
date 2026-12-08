@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>HORAS-Tax | Platform Transformasi Digital PKB — Bapenda Provinsi Sumatera Utara</title>
-  <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
+  <title>HORAS-Tax | Layanan Pajak Kendaraan Bermotor Digital — Bapenda Prov. Sumatera Utara</title>
+  <!-- Google Fonts: Plus Jakarta Sans -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <!-- Tailwind CSS via CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
@@ -16,20 +16,20 @@
         extend: {
           fontFamily: {
             sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
-            mono: ['"JetBrains Mono"', 'monospace'],
           },
           colors: {
             navy: {
-              950: '#070D1F',
               900: '#0B132B',
-              800: '#111C3D',
-              700: '#182752',
+              800: '#132247',
+              700: '#1D336B',
             },
             emerald: {
-              450: '#10B981',
+              500: '#10B981',
+              600: '#059669',
             },
             gold: {
-              450: '#F59E0B',
+              500: '#F59E0B',
+              600: '#D97706',
             }
           }
         }
@@ -37,1093 +37,930 @@
     }
   </script>
   <style>
+    html {
+      font-size: 16px;
+      scroll-behavior: smooth;
+    }
+    html.large-text-mode {
+      font-size: 19px;
+    }
     body {
       font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
-      background-color: #0B132B;
-      color: #F8FAFC;
+      background-color: #F8FAFC;
+      color: #0F172A;
     }
-    .font-mono-code {
-      font-family: 'JetBrains Mono', monospace;
-    }
-    /* Custom sleek scrollbars */
+    /* Custom subtle scrollbar */
     ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
+      width: 7px;
+      height: 7px;
     }
     ::-webkit-scrollbar-track {
-      background: rgba(15, 23, 42, 0.3);
-    }
-    ::-webkit-scrollbar-thumb {
-      background: rgba(148, 163, 184, 0.35);
-      border-radius: 9999px;
-    }
-    ::-webkit-scrollbar-thumb:hover {
-      background: rgba(148, 163, 184, 0.55);
-    }
-    /* Phone viewport scrollbars */
-    .phone-scroll::-webkit-scrollbar {
-      width: 4px;
-    }
-    .phone-scroll::-webkit-scrollbar-track {
       background: #F1F5F9;
     }
-    .phone-scroll::-webkit-scrollbar-thumb {
+    ::-webkit-scrollbar-thumb {
       background: #CBD5E1;
       border-radius: 9999px;
     }
-    @keyframes pulseGlow {
-      0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.45); }
-      50% { box-shadow: 0 0 0 8px rgba(16, 185, 129, 0); }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94A3B8;
     }
-    .pulse-emerald {
-      animation: pulseGlow 2s infinite;
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
     }
-    @keyframes flashHighlight {
-      0% { background-color: rgba(16, 185, 129, 0.28); }
-      100% { background-color: transparent; }
-    }
-    .flash-update {
-      animation: flashHighlight 1.1s ease-out;
+    .animate-fade-up {
+      animation: fadeSlideUp 0.3s ease-out forwards;
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col bg-[#0B132B] text-slate-100 selection:bg-emerald-500 selection:text-white">
+<body class="min-h-screen flex flex-col bg-[#F8FAFC] text-slate-900 selection:bg-emerald-500 selection:text-white">
 
   <!-- ===================================================================== -->
-  <!-- TOP EXECUTIVE HEADER BAR                                              -->
+  <!-- FLOATING NOTIFICATION TOAST                                           -->
   <!-- ===================================================================== -->
-  <header class="sticky top-0 z-40 bg-[#0B132B]/95 backdrop-blur border-b border-slate-800/90 px-4 lg:px-6 py-3 shadow-xl">
-    <div class="max-w-[1600px] mx-auto flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3">
-      <!-- Brand & Title -->
+  <div id="app-toast" class="fixed bottom-5 right-5 z-50 hidden max-w-md w-[calc(100%-2.5rem)] bg-[#0B132B] text-white px-4 py-3.5 rounded-2xl shadow-2xl border border-emerald-500/40 flex items-start gap-3 animate-fade-up">
+    <div class="w-7 h-7 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0 mt-0.5">
+      <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+      </svg>
+    </div>
+    <div class="flex-1 text-sm">
+      <p id="app-toast-title" class="font-bold text-white">Berhasil</p>
+      <p id="app-toast-msg" class="text-xs text-slate-300 mt-0.5 leading-relaxed">Pesan notifikasi sistem.</p>
+    </div>
+    <button onclick="hideToast()" aria-label="Tutup notifikasi" class="text-slate-400 hover:text-white font-bold text-lg leading-none px-1">&times;</button>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- TOP NAVIGATION & ACCESSIBILITY BAR                                    -->
+  <!-- ===================================================================== -->
+  <header class="bg-[#0B132B] text-white sticky top-0 z-40 shadow-lg border-b border-slate-800">
+    <!-- Accessibility & Connectivity Utility Strip -->
+    <div class="bg-[#132247] border-b border-slate-700/70 px-4 py-2">
+      <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2 text-xs">
+        <!-- Left: 2G/EDGE Signal Status & Offline Mode Toggle -->
+        <div class="flex flex-wrap items-center gap-2">
+          <span id="signal-status-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/40 text-emerald-300 font-semibold">
+            <span id="signal-dot" class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span id="signal-label">Sinyal 2G/EDGE Aman (68 KB)</span>
+          </span>
+
+          <button id="btn-toggle-offline" onclick="toggleOfflineSimulation()" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-semibold transition">
+            <svg class="w-3.5 h-3.5 text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M18.364 5.636a9 9 0 010 12.728m0 0l-2.829-2.829m2.829 2.829L21 21M15.536 8.464a5 5 0 010 7.072m0 0l-2.829-2.829m-4.243 2.829a4.978 4.978 0 01-1.414-2.83m-1.414 5.658a9 9 0 01-2.167-9.238m7.824 2.167a1 1 0 111.414 1.414m-1.414-1.414L3 3" />
+            </svg>
+            <span id="offline-btn-text">Simulasi Sinyal Putus (Mode Offline)</span>
+          </button>
+        </div>
+
+        <!-- Right: Elderly-Friendly Large Text Toggle -->
+        <div>
+          <button id="btn-toggle-text" onclick="toggleLargeText()" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-amber-300 font-bold transition">
+            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h10M4 18h6" />
+            </svg>
+            <span id="text-size-label">Ukuran Teks: Normal</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Brand Header & 3 Role Switcher Tabs -->
+    <div class="max-w-6xl mx-auto px-4 py-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+      <!-- Brand Identity -->
       <div class="flex items-center gap-3.5">
-        <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-emerald-500 via-teal-600 to-navy-800 border border-emerald-400/40 flex items-center justify-center shadow-lg shadow-emerald-950/50 shrink-0">
-          <svg class="w-6 h-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+        <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-700 flex items-center justify-center shadow-lg border border-emerald-300/30 shrink-0">
+          <svg class="w-7 h-7 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
           </svg>
         </div>
         <div>
-          <div class="flex items-center gap-2.5 flex-wrap">
-            <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-white">HORAS-Tax</h1>
-            <span class="px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider rounded-md bg-amber-500/15 text-amber-400 border border-amber-500/30">
-              GovTech Showcase • SPBE Terpadu
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-white">HORAS-Tax</h1>
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
+              Resmi &amp; Gratis Admin
             </span>
           </div>
-          <p class="text-xs sm:text-sm text-slate-400 font-medium">
-            Platform Transformasi Digital Pajak Kendaraan Bermotor — Bapenda Provinsi Sumatera Utara
+          <p class="text-xs sm:text-sm text-slate-300">
+            Layanan Pajak Kendaraan Bermotor Digital — Bapenda Provinsi Sumatera Utara
           </p>
         </div>
       </div>
 
-      <!-- Live Executive KPI Pills -->
-      <div class="flex flex-wrap items-center gap-2">
-        <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#111C3D] border border-slate-700/80 text-xs font-semibold text-slate-200">
-          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-          <span>SPBE &amp; SIGNAL Interoperable</span>
-        </div>
-        <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#111C3D] border border-emerald-500/30 text-xs font-semibold text-emerald-300">
-          <svg class="w-3.5 h-3.5 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+      <!-- 3 Clean Role Navigation Tabs -->
+      <nav aria-label="Pilih Jenis Pengguna" class="bg-[#132247] p-1.5 rounded-2xl border border-slate-700/80 grid grid-cols-1 sm:grid-cols-3 gap-1.5">
+        <button id="role-tab-1" onclick="switchRoleTab(1)" class="px-4 py-2.5 rounded-xl text-sm font-bold transition-all flex items-center justify-center gap-2 bg-emerald-500 text-slate-950 shadow">
+          <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
           </svg>
-          <span>Asas Bruto PP No. 12/2019</span>
-        </div>
-        <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#111C3D] border border-amber-500/30 text-xs font-semibold text-amber-300">
-          <svg class="w-3.5 h-3.5 text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+          <span>Wajib Pajak Pribadi</span>
+        </button>
+
+        <button id="role-tab-2" onclick="switchRoleTab(2)" class="px-4 py-2.5 rounded-xl text-sm font-bold transition-all flex items-center justify-center gap-2 text-slate-200 hover:bg-slate-800">
+          <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
           </svg>
-          <span>UU PDP &amp; BSrE-BSSN</span>
-        </div>
-        <div id="header-sla-pill" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#111C3D] border border-sky-500/30 text-xs font-mono-code font-semibold text-sky-300">
-          <span>RTO &lt;= 15 Menit | RPO = 0</span>
-        </div>
-      </div>
+          <span>Agen BUMDes (Wilayah 3T)</span>
+        </button>
+
+        <button id="role-tab-3" onclick="switchRoleTab(3)" class="px-4 py-2.5 rounded-xl text-sm font-bold transition-all flex items-center justify-center gap-2 text-slate-200 hover:bg-slate-800">
+          <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
+          </svg>
+          <span>Armada Korporasi</span>
+        </button>
+      </nav>
     </div>
   </header>
 
   <!-- ===================================================================== -->
-  <!-- MAIN DUAL-PANE SPLIT-SCREEN WORKSPACE                                 -->
+  <!-- OFFLINE QUEUE SYNCHRONIZATION BANNER (APPEARS WHEN OFFLINE / QUEUED)  -->
   <!-- ===================================================================== -->
-  <main class="flex-1 max-w-[1600px] w-full mx-auto p-3 sm:p-5 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+  <div id="offline-banner" class="hidden bg-amber-50 border-b-2 border-amber-400 px-4 py-3">
+    <div class="max-w-6xl mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div class="flex items-start sm:items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-amber-500/20 text-amber-700 flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+        </div>
+        <div class="text-sm">
+          <p id="offline-banner-title" class="font-extrabold text-amber-950">
+            Mode Offline Aktif — Transaksi Tetap Aman di Perangkat Anda
+          </p>
+          <p id="offline-banner-desc" class="text-xs text-amber-800">
+            Saat sinyal internet terputus, pembayaran Anda disimpan sementara secara aman dan akan dikirim otomatis begitu sinyal kembali.
+          </p>
+        </div>
+      </div>
+
+      <div id="offline-sync-action" class="hidden shrink-0">
+        <button onclick="syncOfflineTransactions()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold shadow transition">
+          Sinkronkan Sekarang (<span id="offline-count">0</span> Transaksi)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MAIN CONTENT WORKSPACE                                                -->
+  <!-- ===================================================================== -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6 sm:py-8">
 
     <!-- =================================================================== -->
-    <!-- LEFT PANE: CITIZEN & PARTNER VIEWPORT (390px MOBILE FRAME)          -->
+    <!-- TAB 1: WAJIB PAJAK PRIBADI                                          -->
     <!-- =================================================================== -->
-    <section class="lg:col-span-5 xl:col-span-4 flex flex-col items-center">
-      <!-- Pane Label -->
-      <div class="w-full max-w-[420px] flex items-center justify-between mb-2.5 px-1">
-        <span class="text-xs font-bold uppercase tracking-wider text-emerald-400 flex items-center gap-1.5">
-          <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-          Panel Kiri • Kanal Layanan Publik (390px)
-        </span>
-        <span class="text-[11px] font-mono-code text-slate-400">Sinkron Real-Time &rarr;</span>
-      </div>
+    <section id="section-role-1" class="space-y-6 animate-fade-up">
 
-      <!-- 3-Pill Mode Switcher -->
-      <div class="w-full max-w-[420px] bg-[#111C3D] p-1.5 rounded-2xl border border-slate-700/80 grid grid-cols-3 gap-1.5 mb-4 shadow-lg">
-        <button id="btn-mode-A" onclick="switchMode('A')" class="mode-pill py-2 px-2 rounded-xl text-xs font-bold transition-all text-center bg-emerald-500 text-slate-950 shadow">
-          Mode A: Wajib Pajak Individu
-        </button>
-        <button id="btn-mode-B" onclick="switchMode('B')" class="mode-pill py-2 px-2 rounded-xl text-xs font-bold transition-all text-center text-slate-300 hover:bg-slate-800">
-          Mode B: Agen BUMDes 3T
-        </button>
-        <button id="btn-mode-C" onclick="switchMode('C')" class="mode-pill py-2 px-2 rounded-xl text-xs font-bold transition-all text-center text-slate-300 hover:bg-slate-800">
-          Mode C: Armada Korporasi
-        </button>
-      </div>
-
-      <!-- 390px Realistic Mobile Device Frame -->
-      <div class="w-full max-w-[390px] bg-slate-900 rounded-[40px] p-2.5 shadow-2xl shadow-black/70 border-[3px] border-slate-700/90 relative">
-        <!-- Phone Inner Screen (Crisp High-Contrast Light Mode) -->
-        <div class="bg-[#F8FAFC] text-[#0F172A] rounded-[31px] overflow-hidden flex flex-col h-[760px] border border-slate-200">
-
-          <!-- Mobile Status Bar & Notch -->
-          <div class="bg-[#0F172A] text-white px-4 pt-2 pb-2 flex items-center justify-between text-[11px] font-medium select-none shrink-0">
-            <div class="flex items-center gap-1.5">
-              <span id="phone-signal-icon" class="inline-block w-2 h-2 rounded-full bg-emerald-400"></span>
-              <span id="phone-signal-text" class="font-semibold tracking-tight">2G/EDGE (Nias)</span>
-            </div>
-            <!-- Notch Pill -->
-            <div class="w-20 h-4 bg-black rounded-full flex items-center justify-center">
-              <span class="w-1.5 h-1.5 rounded-full bg-slate-700 mr-1.5"></span>
-              <span class="w-6 h-1 rounded-full bg-slate-800"></span>
-            </div>
-            <div class="flex items-center gap-1.5 font-mono-code text-[10px]">
-              <span id="phone-payload-badge" class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold">68 KB</span>
-              <span id="phone-clock">09:41</span>
-            </div>
-          </div>
-
-          <!-- App Top Brand Header -->
-          <div id="phone-app-header" class="bg-white border-b border-slate-200 px-4 py-2.5 flex items-center justify-between shrink-0">
-            <div>
-              <div class="flex items-center gap-1.5">
-                <span class="font-extrabold text-sm text-[#0B132B]">HORAS-Tax</span>
-                <span id="phone-mode-tag" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
-                  Portal Lite 68 KB
-                </span>
-              </div>
-              <p class="text-[11px] text-slate-500 font-medium">Bapenda Provinsi Sumatera Utara</p>
-            </div>
-            <div class="text-right">
-              <span class="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-md">
-                <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
-                MDR Rp0
-              </span>
-            </div>
-          </div>
-
-          <!-- Toast Notification Inside Phone -->
-          <div id="phone-toast" class="hidden mx-3 mt-2 px-3 py-2 rounded-xl bg-slate-900 text-white text-xs font-medium shadow-lg flex items-center justify-between gap-2 shrink-0">
-            <span id="phone-toast-text">Pesan sistem</span>
-            <button onclick="hidePhoneToast()" class="text-slate-400 hover:text-white text-xs font-bold">&times;</button>
-          </div>
-
-          <!-- Scrollable Mobile App Body -->
-          <div id="phone-body" class="flex-1 overflow-y-auto phone-scroll p-3.5 space-y-3">
-
-            <!-- =========================================================== -->
-            <!-- MODE A: WAJIB PAJAK INDIVIDU (PORTAL WEB LITE 68 KB)        -->
-            <!-- =========================================================== -->
-            <div id="view-mode-A" class="space-y-3">
-              <!-- Network & Offline Controls Card -->
-              <div class="bg-white rounded-2xl p-3 border border-slate-200 shadow-sm space-y-2.5">
-                <div class="flex items-center justify-between">
-                  <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">Simulasi Konektivitas Wilayah 3T</span>
-                  <span id="lite-status-pill" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
-                    68 KB (32% di bawah batas 100 KB)
-                  </span>
-                </div>
-
-                <!-- Toggle 2G/EDGE vs 4G -->
-                <div class="flex items-center justify-between gap-2 bg-slate-50 p-2 rounded-xl border border-slate-200/80">
-                  <div class="text-xs">
-                    <p class="font-bold text-slate-800">Jaringan 2G/EDGE Kepulauan Nias</p>
-                    <p class="text-[11px] text-slate-500">Mode Lite 68 KB vs Standar 4G (310 KB)</p>
-                  </div>
-                  <button id="toggle-network-btn" onclick="toggleNetworkMode()" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-emerald-600 text-white shadow-sm hover:bg-emerald-700 transition shrink-0">
-                    2G Lite Aktif
-                  </button>
-                </div>
-
-                <!-- Toggle Offline-First Queue -->
-                <div class="flex items-center justify-between gap-2 bg-slate-50 p-2 rounded-xl border border-slate-200/80">
-                  <div class="text-xs">
-                    <p class="font-bold text-slate-800">Mode Offline-First (Antrean Lokal)</p>
-                    <p class="text-[11px] text-slate-500">Simpan transaksi terenkripsi saat sinyal putus</p>
-                  </div>
-                  <button id="toggle-offline-btn" onclick="toggleOfflineMode()" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-slate-200 text-slate-700 hover:bg-slate-300 transition shrink-0">
-                    Nonaktif
-                  </button>
-                </div>
-
-                <!-- Offline Queue Alert Banner (Shown when queued items > 0) -->
-                <div id="offline-queue-banner" class="hidden bg-amber-50 border border-amber-300 rounded-xl p-2.5 space-y-2">
-                  <div class="flex items-center justify-between">
-                    <span class="text-[11px] font-bold text-amber-900">
-                      Tersimpan di Antrean Offline Terenkripsi (<span id="offline-queue-count">0</span>)
-                    </span>
-                    <span class="text-[10px] font-mono-code font-bold text-amber-700">AES-256</span>
-                  </div>
-                  <button onclick="flushOfflineQueue()" class="w-full py-1.5 px-3 rounded-lg bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-xs shadow transition">
-                    Sinkronkan Saat Sinyal Pulih
-                  </button>
-                </div>
-              </div>
-
-              <!-- Sub-Navigation inside Mobile App -->
-              <div class="grid grid-cols-3 gap-1 bg-slate-200/80 p-1 rounded-xl">
-                <button id="subtab-A-bayar" onclick="switchSubTabA('bayar')" class="subtab-A py-1.5 px-2 rounded-lg text-xs font-bold bg-white text-slate-900 shadow-sm">
-                  Bayar PKB
-                </button>
-                <button id="subtab-A-etbpkp" onclick="switchSubTabA('etbpkp')" class="subtab-A py-1.5 px-2 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900">
-                  e-TBPKP
-                </button>
-                <button id="subtab-A-blokir" onclick="switchSubTabA('blokir')" class="subtab-A py-1.5 px-2 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900">
-                  Blokir &amp; Koreksi
-                </button>
-              </div>
-
-              <!-- SUB-TAB A1: BAYAR PKB (ZERO-PASSWORD & VERIFY-ONLY) -->
-              <div id="panel-A-bayar" class="space-y-3">
-                <div class="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm space-y-3">
-                  <div class="flex items-center justify-between">
-                    <span class="text-xs font-extrabold text-slate-900">Cek Tagihan (Zero-Password)</span>
-                    <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-sky-100 text-sky-800">Tanpa Akun</span>
-                  </div>
-
-                  <!-- Quick-Fill Presets -->
-                  <div class="grid grid-cols-2 gap-1.5">
-                    <button onclick="fillPresetA('nias')" class="py-1.5 px-2 rounded-lg bg-amber-50 hover:bg-amber-100 border border-amber-300 text-[11px] font-bold text-amber-900 transition text-left">
-                      Warga Nias (BB 1428 QA)
-                    </button>
-                    <button onclick="fillPresetA('medan')" class="py-1.5 px-2 rounded-lg bg-slate-50 hover:bg-slate-100 border border-slate-300 text-[11px] font-bold text-slate-800 transition text-left">
-                      Warga Medan (BK 1945 SUM)
-                    </button>
-                  </div>
-
-                  <!-- NIK & TNKB Inputs -->
-                  <div class="space-y-2">
-                    <div>
-                      <label class="block text-[11px] font-bold text-slate-600 mb-1">NIK Pemilik (Verify-Only Dukcapil)</label>
-                      <input id="input-nik-A" type="text" value="1204011508880002" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-mono-code font-semibold focus:outline-none focus:border-emerald-500" />
-                    </div>
-                    <div>
-                      <label class="block text-[11px] font-bold text-slate-600 mb-1">Nomor Polisi / TNKB</label>
-                      <input id="input-tnkb-A" type="text" value="BB 1428 QA" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-mono-code font-bold uppercase focus:outline-none focus:border-emerald-500" />
-                    </div>
-                  </div>
-
-                  <button onclick="verifyVehicleA()" class="w-full py-2.5 px-3 rounded-xl bg-[#0B132B] hover:bg-slate-800 text-white font-bold text-xs shadow transition flex items-center justify-center gap-1.5">
-                    <svg class="w-4 h-4 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                    </svg>
-                    <span>Verifikasi &amp; Cek Tagihan</span>
-                  </button>
-                </div>
-
-                <!-- Dukcapil & Regident Binary Verification Result -->
-                <div class="bg-emerald-50/90 border border-emerald-300 rounded-2xl p-3 space-y-1.5">
-                  <div class="flex items-center justify-between">
-                    <span class="text-[11px] font-extrabold text-emerald-900 flex items-center gap-1">
-                      <svg class="w-3.5 h-3.5 text-emerald-600" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
-                      Dukcapil: Valid / Cocok
-                    </span>
-                    <span class="text-[10px] font-mono-code font-bold px-1.5 py-0.5 rounded bg-emerald-200/80 text-emerald-900">
-                      0 Byte Disimpan
-                    </span>
-                  </div>
-                  <p class="text-[11px] text-emerald-800 font-medium">
-                    Regident Polri: <span id="vehicle-model-A" class="font-bold">Toyota Avanza 1.3 G (2022)</span> • <span id="vehicle-region-A" class="font-bold">Kab. Nias</span>
-                  </p>
-                  <p class="text-[10px] text-emerald-700">
-                    Status Kendaraan: <span id="vehicle-status-A" class="font-bold">Aktif • Siap Bayar PKB Tahunan</span>
-                  </p>
-                </div>
-
-                <!-- Itemized Transparent Tariff Card -->
-                <div class="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm space-y-2.5">
-                  <div class="flex items-center justify-between border-b border-slate-100 pb-2">
-                    <span class="text-xs font-extrabold text-slate-900">Rincian Tarif Transparan</span>
-                    <span class="text-[10px] font-bold text-slate-500">Asas Bruto</span>
-                  </div>
-
-                  <div class="space-y-1.5 text-xs">
-                    <div class="flex justify-between">
-                      <span class="text-slate-600">Pokok PKB (100% Bruto RKUD Provinsi)</span>
-                      <span id="fee-pokok-A" class="font-mono-code font-bold text-slate-900">Rp1.250.000</span>
-                    </div>
-                    <div class="flex justify-between">
-                      <span class="text-slate-600">Opsen PKB 66% (33 RKUD Kab/Kota)</span>
-                      <span id="fee-opsen-A" class="font-mono-code font-bold text-amber-700">Rp825.000</span>
-                    </div>
-                    <div class="flex justify-between">
-                      <span class="text-slate-600">SWDKLLJ (Jasa Raharja)</span>
-                      <span id="fee-swdkllj-A" class="font-mono-code font-bold text-slate-900">Rp143.000</span>
-                    </div>
-                    <div class="flex justify-between items-center bg-emerald-50 px-2 py-1.5 rounded-lg border border-emerald-200">
-                      <span class="font-bold text-emerald-900">Potongan Admin / MDR (SNAP BI)</span>
-                      <span class="font-mono-code font-extrabold text-emerald-700">Rp0 (0,00%)</span>
-                    </div>
-                    <div class="flex justify-between items-center pt-2 border-t border-slate-200 text-sm">
-                      <span class="font-extrabold text-slate-900">Total Pembayaran</span>
-                      <span id="fee-total-A" class="font-mono-code font-extrabold text-[#0B132B]">Rp2.218.000</span>
-                    </div>
-                  </div>
-
-                  <!-- Payment Channel Selector -->
-                  <div class="pt-1">
-                    <label class="block text-[11px] font-bold text-slate-600 mb-1.5">Kanal Pembayaran SNAP BI (0% Fee)</label>
-                    <div class="grid grid-cols-2 gap-1.5">
-                      <button id="channel-qris" onclick="selectChannelA('QRIS Dinamis (SNAP BI)')" class="py-2 px-2 rounded-xl border-2 border-emerald-600 bg-emerald-50 text-[11px] font-bold text-emerald-950 text-center">
-                        QRIS Dinamis (SNAP BI)
-                      </button>
-                      <button id="channel-va" onclick="selectChannelA('Virtual Account Bank Sumut (SNAP BI)')" class="py-2 px-2 rounded-xl border border-slate-300 bg-white text-[11px] font-bold text-slate-700 text-center">
-                        VA Bank Sumut (SNAP BI)
-                      </button>
-                    </div>
-                  </div>
-
-                  <!-- Primary CTA Button -->
-                  <button id="btn-pay-A" onclick="executePaymentA()" class="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow-lg shadow-emerald-600/25 transition flex items-center justify-center gap-2">
-                    <span>Bayar Sekarang — Rp2.218.000</span>
-                  </button>
-                </div>
-              </div>
-
-              <!-- SUB-TAB A2: e-TBPKP DIGITAL RECEIPT -->
-              <div id="panel-A-etbpkp" class="hidden space-y-3">
-                <div class="bg-white rounded-2xl p-3.5 border-2 border-emerald-500 shadow-md space-y-3 relative overflow-hidden">
-                  <div class="flex items-start justify-between border-b border-slate-200 pb-2.5">
-                    <div>
-                      <span class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">
-                        Bukti Sah Digital • Tanpa Cetak Fisik
-                      </span>
-                      <h3 class="text-sm font-extrabold text-slate-900 mt-1">e-TBPKP Provinsi Sumatera Utara</h3>
-                      <p id="etbpkp-reg-no" class="text-[11px] font-mono-code text-slate-600">No: ETBPKP-2026-SUMUT-88412</p>
-                    </div>
-                    <!-- Generated Crisp SVG QR Code -->
-                    <div class="w-16 h-16 p-1 bg-white border border-slate-300 rounded-lg shrink-0 flex items-center justify-center">
-                      <svg viewBox="0 0 36 36" class="w-full h-full fill-slate-900">
-                        <rect x="2" y="2" width="10" height="10" rx="1"/>
-                        <rect x="4" y="4" width="6" height="6" fill="white"/>
-                        <rect x="5.5" y="5.5" width="3" height="3"/>
-                        <rect x="24" y="2" width="10" height="10" rx="1"/>
-                        <rect x="26" y="4" width="6" height="6" fill="white"/>
-                        <rect x="27.5" y="5.5" width="3" height="3"/>
-                        <rect x="2" y="24" width="10" height="10" rx="1"/>
-                        <rect x="4" y="26" width="6" height="6" fill="white"/>
-                        <rect x="5.5" y="27.5" width="3" height="3"/>
-                        <rect x="15" y="3" width="3" height="3"/>
-                        <rect x="19" y="6" width="3" height="6"/>
-                        <rect x="14" y="14" width="8" height="8" rx="1"/>
-                        <rect x="16" y="16" width="4" height="4" fill="white"/>
-                        <rect x="4" y="15" width="6" height="3"/>
-                        <rect x="25" y="15" width="8" height="3"/>
-                        <rect x="15" y="25" width="4" height="8"/>
-                        <rect x="22" y="24" width="5" height="4"/>
-                        <rect x="29" y="26" width="5" height="7"/>
-                      </svg>
-                    </div>
-                  </div>
-
-                  <div class="grid grid-cols-2 gap-2 text-xs bg-slate-50 p-2.5 rounded-xl border border-slate-200">
-                    <div>
-                      <span class="text-[10px] text-slate-500 block">Nomor Polisi / TNKB</span>
-                      <span id="etbpkp-tnkb" class="font-mono-code font-extrabold text-slate-900">BB 1428 QA</span>
-                    </div>
-                    <div>
-                      <span class="text-[10px] text-slate-500 block">Total Lunas (MDR Rp0)</span>
-                      <span id="etbpkp-total" class="font-mono-code font-extrabold text-emerald-700">Rp2.218.000</span>
-                    </div>
-                    <div>
-                      <span class="text-[10px] text-slate-500 block">Alokasi RKUD Provinsi</span>
-                      <span id="etbpkp-prov" class="font-mono-code font-bold text-slate-800">Rp1.250.000</span>
-                    </div>
-                    <div>
-                      <span class="text-[10px] text-slate-500 block">Opsen PKB 66% (Kab/Kota)</span>
-                      <span id="etbpkp-opsen" class="font-mono-code font-bold text-amber-700">Rp825.000</span>
-                    </div>
-                  </div>
-
-                  <!-- TTE BSrE-BSSN Badge -->
-                  <div class="bg-navy-900 text-white p-2.5 rounded-xl space-y-1">
-                    <div class="flex items-center justify-between">
-                      <span class="text-[11px] font-bold text-emerald-400 flex items-center gap-1">
-                        <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M2.166 4.999A11.954 11.954 0 0010 1.944 11.954 11.954 0 0017.834 5c.11.65.166 1.32.166 2.001 0 5.225-3.34 9.67-8 11.317C5.34 16.67 2 12.225 2 7c0-.682.057-1.35.166-2.001zm11.541 3.708a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
-                        TTE BSrE-BSSN Tersertifikasi
-                      </span>
-                      <span class="text-[10px] font-mono-code text-slate-400">SHA-256</span>
-                    </div>
-                    <p id="etbpkp-hash" class="text-[10px] font-mono-code text-slate-300 truncate">
-                      9f84c2a19d7e4b031f68c5e27a041d9c3b8e5f1a...
-                    </p>
-                  </div>
-
-                  <!-- Service Speed Comparison -->
-                  <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-2.5 text-[11px] font-bold text-emerald-900">
-                    Waktu Layanan: 1 Menit 42 Detik (Pangkas 95% dari 35 Menit Konvensional)
-                  </div>
-
-                  <button onclick="verifyBSrESignature()" class="w-full py-2 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs transition">
-                    Verifikasi Keaslian TTE BSrE
-                  </button>
-                </div>
-              </div>
-
-              <!-- SUB-TAB A3: BLOKIR MANDIRI & TIKET KOREKSI -->
-              <div id="panel-A-blokir" class="hidden space-y-3">
-                <!-- Section 1: Blokir Mandiri Kendaraan Terjual -->
-                <div class="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm space-y-2.5">
-                  <div class="flex items-center justify-between">
-                    <span class="text-xs font-extrabold text-slate-900">Blokir Mandiri Kendaraan Terjual</span>
-                    <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-100 text-amber-900">Isolasi KTMDU</span>
-                  </div>
-                  <p class="text-[11px] text-slate-600">
-                    Laporkan penjualan kendaraan secara mandiri untuk mencegah timbulnya piutang fiktif (KTMDU) atas NIK Anda.
-                  </p>
-                  <div class="space-y-2">
-                    <input id="blokir-tnkb" type="text" value="BB 1428 QA" class="w-full px-3 py-1.5 rounded-xl border border-slate-300 text-xs font-mono-code font-bold uppercase" />
-                    <select id="blokir-reason" class="w-full px-3 py-1.5 rounded-xl border border-slate-300 text-xs font-medium bg-white">
-                      <option value="Kendaraan Sudah Dijual / Pindah Tangan">Kendaraan Sudah Dijual / Pindah Tangan</option>
-                      <option value="Kendaraan Rusak Berat / Tidak Beroperasi">Kendaraan Rusak Berat / Tidak Beroperasi</option>
-                    </select>
-                  </div>
-                  <button onclick="submitSelfBlock()" class="w-full py-2.5 px-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold text-xs shadow transition">
-                    Ajukan Blokir Mandiri (Isolasi KTMDU)
-                  </button>
-                  <div id="blokir-result" class="hidden p-2.5 rounded-xl bg-emerald-50 border border-emerald-300 text-[11px] font-bold text-emerald-900">
-                    Status: Diblokir Mandiri — Bebas Piutang Fiktif KTMDU
-                  </div>
-                </div>
-
-                <!-- Section 2: Tiket Koreksi Data / NJKB -->
-                <div class="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm space-y-2.5">
-                  <div class="flex items-center justify-between">
-                    <span class="text-xs font-extrabold text-slate-900">Tiket Koreksi Data / NJKB</span>
-                    <span class="text-[10px] font-mono-code font-bold text-sky-700">SLA &lt;= 3 Hari Kerja</span>
-                  </div>
-                  <select id="koreksi-type" class="w-full px-3 py-1.5 rounded-xl border border-slate-300 text-xs font-medium bg-white">
-                    <option value="Koreksi Nilai Jual Kendaraan Bermotor (NJKB)">Koreksi Nilai Jual Kendaraan Bermotor (NJKB)</option>
-                    <option value="Koreksi Kepemilikan Progresif PKB">Koreksi Kepemilikan Progresif PKB</option>
-                    <option value="Pemutakhiran Alamat Domisili Kabupaten/Kota">Pemutakhiran Alamat Domisili Kabupaten/Kota</option>
-                  </select>
-                  <input id="koreksi-note" type="text" placeholder="Catatan singkat (opsional)..." value="Penyesuaian data kepemilikan pertama sesuai KK terbaru" class="w-full px-3 py-1.5 rounded-xl border border-slate-300 text-xs" />
-                  <button onclick="submitCorrectionTicket()" class="w-full py-2 px-3 rounded-xl bg-[#0B132B] hover:bg-slate-800 text-white font-bold text-xs transition">
-                    Kirim Tiket Koreksi
-                  </button>
-                  <div id="koreksi-ticket-box" class="bg-sky-50 border border-sky-200 rounded-xl p-2.5 space-y-1">
-                    <div class="flex justify-between items-center">
-                      <span id="koreksi-ticket-id" class="text-[11px] font-mono-code font-extrabold text-sky-950">TKT-SUMUT-2026-0891</span>
-                      <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-sky-200 text-sky-900">Pemeriksa ASN</span>
-                    </div>
-                    <p class="text-[11px] font-mono-code font-bold text-sky-800">
-                      Hitung Mundur: <span id="sla-countdown">SLA &lt;= 3 Hari Kerja (71:59:45)</span>
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <!-- =========================================================== -->
-            <!-- MODE B: AGEN BUMDES / KOPERASI DESA (WILAYAH 3T)            -->
-            <!-- =========================================================== -->
-            <div id="view-mode-B" class="hidden space-y-3.5">
-              <!-- Rural High-Contrast Header -->
-              <div class="bg-[#0B132B] text-white rounded-2xl p-3.5 border border-amber-400/50 space-y-1.5">
-                <span class="inline-block text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-400 text-slate-950">
-                  Jaringan 540 Titik Wilayah 3T
-                </span>
-                <h2 class="text-base font-extrabold leading-snug">
-                  BUMDesa Maju Bersama — Kec. Teluk Dalam, Kab. Nias Selatan
-                </h2>
-                <p class="text-xs text-slate-300">Antarmuka Ramah Lansia &amp; Masyarakat Pedesaan</p>
-              </div>
-
-              <!-- Mandatory Compliance Banner (Pasal 115 PP No. 35/2023) -->
-              <div class="bg-amber-50 border-2 border-amber-500 rounded-2xl p-3.5 space-y-1.5 shadow-sm">
-                <div class="flex items-center gap-2">
-                  <svg class="w-6 h-6 text-amber-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
-                  </svg>
-                  <span class="text-xs font-extrabold text-amber-950 uppercase leading-tight">
-                    STATUS AGEN: TITIK TERIMA RESMI (DILARANG MENAGIH TUNAI / PUNGUTAN)
-                  </span>
-                </div>
-                <p class="text-xs font-bold text-amber-900">
-                  Kepatuhan Pasal 115 PP No. 35/2023 • Wajib Non-Tunai SNAP BI
-                </p>
-              </div>
-
-              <!-- Citizen Lookup with Strict Data Masking (Large Accessible Font) -->
-              <div class="bg-white rounded-2xl p-4 border-2 border-slate-300 shadow-sm space-y-3">
-                <span class="text-sm font-extrabold text-slate-900 block">Cek Tagihan Warga (Data Masking Aktif)</span>
-                <div class="space-y-2.5">
-                  <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">Nomor Polisi / TNKB Warga</label>
-                    <input id="bumdes-tnkb" type="text" value="BB 2719 QA" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-300 text-base font-mono-code font-extrabold uppercase" />
-                  </div>
-                  <button onclick="lookupBumdesCitizen()" class="w-full py-3 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-sm transition">
-                    Tampilkan Tagihan Tersamarkan
-                  </button>
-                </div>
-
-                <!-- Masked Citizen Profile -->
-                <div class="bg-slate-100 rounded-xl p-3.5 border border-slate-300 space-y-2">
-                  <div class="flex justify-between items-center">
-                    <span class="text-xs font-bold text-slate-600">NIK (Tersamarkan)</span>
-                    <span class="text-sm font-mono-code font-extrabold text-slate-900">1204**********02</span>
-                  </div>
-                  <div class="flex justify-between items-center">
-                    <span class="text-xs font-bold text-slate-600">Nama Pemilik</span>
-                    <span class="text-sm font-extrabold text-slate-900">B*** S******</span>
-                  </div>
-                  <div class="flex justify-between items-center">
-                    <span class="text-xs font-bold text-slate-600">Wilayah</span>
-                    <span class="text-xs font-bold text-slate-800">Kab. Nias Selatan (Wilayah 3T)</span>
-                  </div>
-                  <div class="flex justify-between items-center">
-                    <span class="text-xs font-bold text-slate-600">Status Dukcapil</span>
-                    <span class="text-xs font-extrabold px-2 py-0.5 rounded bg-emerald-200 text-emerald-950">Valid / Cocok</span>
-                  </div>
-                  <div class="pt-2 border-t border-slate-300 flex justify-between items-center">
-                    <span class="text-sm font-extrabold text-slate-900">Total (MDR Rp0)</span>
-                    <span class="text-lg font-mono-code font-extrabold text-emerald-700">Rp485.000</span>
-                  </div>
-                </div>
-
-                <button onclick="payBumdesNonCash()" class="w-full py-3.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow-lg transition">
-                  Proses Pembayaran Non-Tunai SNAP BI
-                </button>
-              </div>
-
-              <!-- Encrypted Receipt & Anti-Pungli Trigger -->
-              <div class="bg-white rounded-2xl p-3.5 border border-slate-200 space-y-2.5">
-                <div class="flex items-center justify-between">
-                  <span class="text-xs font-extrabold text-slate-900">Struk Digital Terenkripsi (AES-256)</span>
-                  <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">TTE BSrE</span>
-                </div>
-                <p id="bumdes-receipt-status" class="text-xs text-slate-600">
-                  Siap menerbitkan bukti bayar resmi langsung ke ponsel warga tanpa biaya tambahan.
-                </p>
-                <button onclick="triggerAntiPungliReport()" class="w-full py-3 px-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-xs shadow transition flex items-center justify-center gap-2">
-                  <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-                  </svg>
-                  <span>Lapor 0 Pungli / Anti-Calo (Kanal Integritas BPK &amp; Inspektorat)</span>
-                </button>
-              </div>
-            </div>
-
-            <!-- =========================================================== -->
-            <!-- MODE C: CORPORATE FLEET PORTAL (ARMADA KORPORASI)           -->
-            <!-- =========================================================== -->
-            <div id="view-mode-C" class="hidden space-y-3">
-              <!-- Authenticated NIB / OSS-RBA Session Card -->
-              <div class="bg-[#0B132B] text-white rounded-2xl p-3.5 border border-emerald-500/40 space-y-1.5">
-                <div class="flex items-center justify-between">
-                  <span class="text-[10px] font-mono-code font-bold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
-                    NIB / OSS-RBA: 9120300481922
-                  </span>
-                  <span class="text-[10px] font-bold text-emerald-400">Terverifikasi</span>
-                </div>
-                <h2 class="text-sm font-extrabold">PT Trans Sumatera Logistik Nusantara</h2>
-                <p class="text-[11px] text-slate-300">Portal Wajib Pajak Badan Pemilik Armada</p>
-              </div>
-
-              <!-- Batch Summary Card -->
-              <div class="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm space-y-2.5">
-                <div class="flex items-center justify-between">
-                  <span class="text-xs font-extrabold text-slate-900">Batch Armada Korporasi: 150 Unit</span>
-                  <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-100 text-amber-900">120 Truk + 30 Niaga</span>
-                </div>
-
-                <!-- Sample Filterable/Scrollable Unit List -->
-                <div class="bg-slate-50 rounded-xl p-2 border border-slate-200 max-h-28 overflow-y-auto space-y-1 text-[11px]">
-                  <div class="flex justify-between font-mono-code py-1 px-1.5 bg-white rounded border border-slate-100">
-                    <span class="font-bold text-slate-800">001. BK 8001 XA (Truk Box)</span>
-                    <span class="text-slate-600">Rp3.420.000</span>
-                  </div>
-                  <div class="flex justify-between font-mono-code py-1 px-1.5 bg-white rounded border border-slate-100">
-                    <span class="font-bold text-slate-800">002. BK 8002 XA (Truk Tangki)</span>
-                    <span class="text-slate-600">Rp3.650.000</span>
-                  </div>
-                  <div class="flex justify-between font-mono-code py-1 px-1.5 bg-white rounded border border-slate-100">
-                    <span class="font-bold text-slate-800">003. BB 9104 YA (Niaga Nias)</span>
-                    <span class="text-slate-600">Rp2.890.000</span>
-                  </div>
-                  <div class="flex justify-between font-mono-code py-1 px-1.5 bg-white rounded border border-slate-100">
-                    <span class="font-bold text-slate-800">... +147 Unit Kendaraan Lainnya</span>
-                    <span class="text-emerald-700 font-bold">Siap Batch</span>
-                  </div>
-                </div>
-
-                <!-- Aggregate Breakdown -->
-                <div class="space-y-1.5 text-xs pt-1">
-                  <div class="flex justify-between">
-                    <span class="text-slate-600">Pokok PKB (150 Unit)</span>
-                    <span class="font-mono-code font-bold text-slate-900">Rp285.000.000</span>
-                  </div>
-                  <div class="flex justify-between">
-                    <span class="text-slate-600">Opsen PKB 66% (33 Kab/Kota)</span>
-                    <span class="font-mono-code font-bold text-amber-700">Rp188.100.000</span>
-                  </div>
-                  <div class="flex justify-between">
-                    <span class="text-slate-600">SWDKLLJ Jasa Raharja</span>
-                    <span class="font-mono-code font-bold text-slate-900">Rp24.450.000</span>
-                  </div>
-                  <div class="flex justify-between items-center bg-emerald-50 px-2 py-1 rounded-lg border border-emerald-200">
-                    <span class="font-bold text-emerald-900">Potongan Admin / Bulk VA MDR</span>
-                    <span class="font-mono-code font-extrabold text-emerald-700">Rp0 (0,00%)</span>
-                  </div>
-                  <div class="flex justify-between items-center pt-2 border-t border-slate-200 text-sm">
-                    <span class="font-extrabold text-slate-900">Total Tagihan Kolektif</span>
-                    <span class="font-mono-code font-extrabold text-[#0B132B]">Rp497.550.000</span>
-                  </div>
-                </div>
-
-                <div class="bg-slate-100 px-2.5 py-1.5 rounded-lg text-[11px] font-mono-code text-slate-700 flex justify-between">
-                  <span>Bulk VA SNAP BI:</span>
-                  <span class="font-bold">88019-9120-3004-8192</span>
-                </div>
-
-                <button id="btn-pay-fleet" onclick="payCorporateFleet()" class="w-full py-3 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow-lg transition">
-                  Bayar Kolektif 150 Unit via Bulk Virtual Account (SNAP BI)
-                </button>
-              </div>
-
-              <!-- Post-Payment Corporate Actions -->
-              <div id="fleet-post-actions" class="bg-white rounded-2xl p-3.5 border border-slate-200 space-y-2">
-                <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 block">
-                  Dokumen Kepatuhan &amp; Audit Korporasi
-                </span>
-                <button onclick="downloadBulkETBPKP()" class="w-full py-2.5 px-3 rounded-xl bg-[#0B132B] hover:bg-slate-800 text-white font-bold text-xs transition flex items-center justify-center gap-1.5">
-                  <svg class="w-4 h-4 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-                  </svg>
-                  <span>Unduh Massal e-TBPKP TTE (150 File ZIP BSrE-BSSN)</span>
-                </button>
-                <button onclick="openFleetReconReport()" class="w-full py-2 px-3 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-950 font-bold text-xs transition">
-                  Laporan Rekonsiliasi Audit-Trail Korporasi
-                </button>
-                <div id="fleet-recon-box" class="hidden p-2.5 rounded-xl bg-slate-50 border border-slate-300 text-[11px] space-y-1">
-                  <p class="font-extrabold text-slate-900">Rekonsiliasi Batch #BATCH-150-SUMUT</p>
-                  <p class="text-slate-600">150/150 e-TBPKP TTE terbit serentak • Utang PFK: Rp0 • Siap lampiran SPT Tahunan Badan.</p>
-                </div>
-              </div>
-            </div>
-
-          </div>
-
-          <!-- Phone Bottom Home Indicator -->
-          <div class="bg-white py-2 flex justify-center border-t border-slate-100 shrink-0">
-            <div class="w-28 h-1 bg-slate-900 rounded-full"></div>
-          </div>
+      <!-- Friendly Intro & Trust Strip -->
+      <div class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div class="space-y-1">
+          <span class="inline-block text-xs font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200">
+            Layanan Mandiri Warga Sumatera Utara
+          </span>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-[#0B132B]">
+            Bayar Pajak Kendaraan Bermotor dalam Hitungan Menit
+          </h2>
+          <p class="text-sm text-slate-600">
+            Transparan hingga ke kas Kabupaten/Kota, bebas biaya admin, dan bukti sah langsung terbit di ponsel Anda.
+          </p>
         </div>
-      </div>
-    </section>
-
-    <!-- =================================================================== -->
-    <!-- RIGHT PANE: X-RAY SYNC PANEL (36 BLOK KEBIJAKAN & LIVE TELEMETRY)   -->
-    <!-- =================================================================== -->
-    <section class="lg:col-span-7 xl:col-span-8 flex flex-col space-y-4">
-      <!-- Pane Label -->
-      <div class="flex flex-wrap items-center justify-between gap-2 px-1">
-        <span class="text-xs font-bold uppercase tracking-wider text-amber-400 flex items-center gap-1.5">
-          <span class="w-2 h-2 rounded-full bg-amber-400 animate-ping"></span>
-          Panel Kanan • X-Ray Sync Panel (36 Blok Kebijakan &amp; Telemetri Sistem)
-        </span>
-        <span id="last-sync-event" class="text-[11px] font-mono-code text-emerald-400">
-          Menunggu interaksi atau siap uji otomatis...
-        </span>
-      </div>
-
-      <!-- Top Live Telemetry Strip (4 Real-Time Metric Cards) -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
-        <!-- Card 1: Payload Aktif -->
-        <div id="kpi-card-payload" class="bg-[#111C3D] border border-slate-700/80 rounded-2xl p-3.5 shadow-lg">
-          <div class="flex items-center justify-between mb-1">
-            <span class="text-[11px] font-semibold text-slate-400">Payload Aktif</span>
-            <span class="text-[10px] font-mono-code px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-400 font-bold">2G/EDGE</span>
+        <div class="flex flex-wrap gap-2 shrink-0">
+          <div class="px-3.5 py-2 rounded-2xl bg-slate-50 border border-slate-200 text-xs">
+            <span class="text-slate-500 block">Biaya Admin / MDR</span>
+            <span class="font-extrabold text-emerald-700 text-sm">Rp0 (Gratis 100%)</span>
           </div>
-          <div id="telemetry-payload-val" class="text-2xl font-mono-code font-extrabold text-white">68 KB</div>
-          <div id="telemetry-payload-sub" class="text-[11px] font-semibold text-emerald-400 mt-1">
-            Lolos Batas &lt;100 KB
-          </div>
-        </div>
-
-        <!-- Card 2: Identitas Mentah Tersimpan -->
-        <div class="bg-[#111C3D] border border-slate-700/80 rounded-2xl p-3.5 shadow-lg">
-          <div class="flex items-center justify-between mb-1">
-            <span class="text-[11px] font-semibold text-slate-400">Identitas Mentah Tersimpan</span>
-            <span class="text-[10px] font-mono-code px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-400 font-bold">UU PDP</span>
-          </div>
-          <div class="text-2xl font-mono-code font-extrabold text-emerald-400">0 Byte</div>
-          <div class="text-[11px] font-semibold text-slate-300 mt-1">
-            Verify-Only Dukcapil
-          </div>
-        </div>
-
-        <!-- Card 3: Saldo Utang PFK (<= H+1) -->
-        <div id="kpi-card-pfk" class="bg-[#111C3D] border border-slate-700/80 rounded-2xl p-3.5 shadow-lg">
-          <div class="flex items-center justify-between mb-1">
-            <span class="text-[11px] font-semibold text-slate-400">Saldo Utang PFK (&lt;= H+1)</span>
-            <span class="text-[10px] font-mono-code px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-400 font-bold">SAP</span>
-          </div>
-          <div id="telemetry-pfk-val" class="text-2xl font-mono-code font-extrabold text-white">Rp0</div>
-          <div class="text-[11px] font-semibold text-amber-400 mt-1">
-            Auto-Split 33 RKUD
-          </div>
-        </div>
-
-        <!-- Card 4: Ketersediaan & Pemulihan -->
-        <div id="kpi-card-sla" class="bg-[#111C3D] border border-slate-700/80 rounded-2xl p-3.5 shadow-lg">
-          <div class="flex items-center justify-between mb-1">
-            <span class="text-[11px] font-semibold text-slate-400">Ketersediaan &amp; Pemulihan</span>
-            <span id="telemetry-sla-badge" class="text-[10px] font-mono-code px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-400 font-bold">NORMAL</span>
-          </div>
-          <div id="telemetry-sla-val" class="text-xl font-mono-code font-extrabold text-white">99,9% | RTO &lt;= 15m</div>
-          <div id="telemetry-sla-sub" class="text-[11px] font-semibold text-emerald-400 mt-1">
-            RPO = 0 Transaksi Hilang
+          <div class="px-3.5 py-2 rounded-2xl bg-slate-50 border border-slate-200 text-xs">
+            <span class="text-slate-500 block">Waktu Layanan</span>
+            <span class="font-extrabold text-[#0B132B] text-sm">&le; 2 Menit</span>
           </div>
         </div>
       </div>
 
-      <!-- 4-Tab Navigation Bar -->
-      <div class="bg-[#111C3D] p-1.5 rounded-2xl border border-slate-700/80 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-1.5 shadow-lg">
-        <button id="rtab-btn-1" onclick="switchRightTab(1)" class="rtab-btn py-2.5 px-3 rounded-xl text-xs font-bold text-left sm:text-center bg-emerald-500 text-slate-950 shadow transition">
-          Tab 1: Live API Wire Tap &amp; 8 Mikroservis
+      <!-- 4 Sub-Menu Navigation Cards -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <button id="subnav-1" onclick="switchSubMenu1(1)" class="p-4 rounded-2xl border-2 border-[#0B132B] bg-[#0B132B] text-white text-left shadow-md transition-all">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="w-7 h-7 rounded-lg bg-emerald-500 text-slate-950 font-extrabold text-xs flex items-center justify-center">1</span>
+            <span class="text-[11px] font-bold text-emerald-300">Utama</span>
+          </div>
+          <div class="font-extrabold text-sm sm:text-base">Cek &amp; Bayar PKB</div>
+          <p class="text-xs text-slate-300 mt-0.5">Tanpa akun &amp; gratis admin</p>
         </button>
-        <button id="rtab-btn-2" onclick="switchRightTab(2)" class="rtab-btn py-2.5 px-3 rounded-xl text-xs font-bold text-left sm:text-center text-slate-300 hover:bg-slate-800 transition">
-          Tab 2: Split-Payment &amp; Jurnal SAP (&lt;= H+1)
+
+        <button id="subnav-2" onclick="switchSubMenu1(2)" class="p-4 rounded-2xl border border-slate-200 bg-white hover:border-slate-300 text-slate-800 text-left shadow-sm transition-all">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="w-7 h-7 rounded-lg bg-slate-100 text-slate-700 font-extrabold text-xs flex items-center justify-center">2</span>
+            <span class="text-[11px] font-bold text-emerald-700">Resmi TTE</span>
+          </div>
+          <div class="font-extrabold text-sm sm:text-base">Bukti Bayar (e-TBPKP)</div>
+          <p class="text-xs text-slate-500 mt-0.5">Sah digital BSrE-BSSN</p>
         </button>
-        <button id="rtab-btn-3" onclick="switchRightTab(3)" class="rtab-btn py-2.5 px-3 rounded-xl text-xs font-bold text-left sm:text-center text-slate-300 hover:bg-slate-800 transition">
-          Tab 3: Perisai UU PDP, Keamanan &amp; Etika AI
+
+        <button id="subnav-3" onclick="switchSubMenu1(3)" class="p-4 rounded-2xl border border-slate-200 bg-white hover:border-slate-300 text-slate-800 text-left shadow-sm transition-all">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="w-7 h-7 rounded-lg bg-slate-100 text-slate-700 font-extrabold text-xs flex items-center justify-center">3</span>
+            <span class="text-[11px] font-bold text-amber-700">Anti-KTMDU</span>
+          </div>
+          <div class="font-extrabold text-sm sm:text-base">Blokir Kendaraan Terjual</div>
+          <p class="text-xs text-slate-500 mt-0.5">Cegah tagihan pajak fiktif</p>
         </button>
-        <button id="rtab-btn-4" onclick="switchRightTab(4)" class="rtab-btn py-2.5 px-3 rounded-xl text-xs font-bold text-left sm:text-center text-slate-300 hover:bg-slate-800 transition">
-          Tab 4: Uji Lab Otomatis (5 Skenario Tabel 13)
+
+        <button id="subnav-4" onclick="switchSubMenu1(4)" class="p-4 rounded-2xl border border-slate-200 bg-white hover:border-slate-300 text-slate-800 text-left shadow-sm transition-all">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="w-7 h-7 rounded-lg bg-slate-100 text-slate-700 font-extrabold text-xs flex items-center justify-center">4</span>
+            <span class="text-[11px] font-bold text-sky-700">SLA &le; 3 Hari</span>
+          </div>
+          <div class="font-extrabold text-sm sm:text-base">Koreksi Data / NJKB</div>
+          <p class="text-xs text-slate-500 mt-0.5">Perbaikan nilai &amp; domisili</p>
         </button>
       </div>
 
       <!-- ================================================================= -->
-      <!-- RIGHT TAB 1: LIVE API WIRE TAP & 8 MODUL MIKROSERVIS              -->
+      <!-- SUB-MENU 1: CEK & BAYAR PKB                                       -->
       <!-- ================================================================= -->
-      <div id="rtab-panel-1" class="space-y-4">
-        <!-- 8 Fault-Isolated Microservices Interactive Grid -->
-        <div class="bg-[#111C3D] border border-slate-700/80 rounded-2xl p-4 shadow-xl">
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-            <div>
-              <h2 class="text-sm font-extrabold text-white">Arsitektur 8 Modul Mikroservis Terisolasi (Fault-Isolated)</h2>
-              <p class="text-xs text-slate-400">Klik modul mana pun untuk memeriksa telemetri &amp; alur API langsung</p>
+      <div id="subpanel-1" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Left Column: Lookup Form -->
+        <div class="lg:col-span-5 bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 shadow-sm space-y-5">
+          <div class="space-y-1.5">
+            <h3 class="text-lg font-extrabold text-[#0B132B]">Cek Tagihan Kendaraan</h3>
+            <div class="p-3.5 rounded-2xl bg-sky-50 border border-sky-200 text-xs sm:text-sm text-sky-950 leading-relaxed">
+              <strong>Praktis &amp; Aman:</strong> Cukup masukkan NIK dan Nomor Polisi. Tidak perlu buat akun atau password, dan data NIK tidak disimpan di server (<strong>Verify-Only Dukcapil</strong>).
             </div>
-            <span class="text-[11px] font-mono-code px-2.5 py-1 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-emerald-300">
-              TLS 1.3 mTLS • Idempotent
-            </span>
           </div>
 
-          <div id="microservices-grid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-2.5">
-            <!-- Populated by JS -->
-          </div>
-        </div>
-
-        <!-- Live JSON Payload Inspector -->
-        <div class="bg-[#070D1F] border border-slate-700/90 rounded-2xl overflow-hidden shadow-2xl">
-          <div class="bg-[#111C3D] px-4 py-2.5 border-b border-slate-700/80 flex flex-wrap items-center justify-between gap-2">
-            <div class="flex items-center gap-2">
-              <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
-              <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
-              <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
-              <span class="text-xs font-mono-code font-bold text-slate-200 ml-1">
-                Live API Wire Tap Inspector (TLS 1.3 mTLS)
-              </span>
-            </div>
-            <div class="flex items-center gap-2">
-              <select id="api-history-select" onchange="selectApiLogFromHistory()" class="bg-[#0B132B] border border-slate-700 rounded-lg px-2.5 py-1 text-[11px] font-mono-code text-slate-200 max-w-[230px]">
-                <!-- Populated dynamically -->
-              </select>
-              <button onclick="clearApiLogs()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-bold text-slate-300 transition">
-                Bersihkan Log
+          <!-- Quick Demo Fill Buttons -->
+          <div class="space-y-2">
+            <span class="text-xs font-bold text-slate-500 uppercase tracking-wider block">Pilih Contoh Data Cepat:</span>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <button onclick="applyCitizenPreset('nias')" class="p-3 rounded-xl border-2 border-amber-300 bg-amber-50/70 hover:bg-amber-100 text-left transition">
+                <span class="text-xs font-extrabold text-amber-950 block">Contoh Warga Nias</span>
+                <span class="text-xs text-amber-800 font-semibold">BB 1428 QA • Kab. Nias</span>
+              </button>
+              <button onclick="applyCitizenPreset('medan')" class="p-3 rounded-xl border border-slate-300 bg-slate-50 hover:bg-slate-100 text-left transition">
+                <span class="text-xs font-extrabold text-slate-900 block">Contoh Warga Medan</span>
+                <span class="text-xs text-slate-600 font-semibold">BK 1945 SUM • Kota Medan</span>
               </button>
             </div>
           </div>
 
-          <div class="p-4 overflow-x-auto">
-            <div class="flex flex-wrap items-center gap-2 mb-2.5 text-[11px] font-mono-code">
-              <span id="wiretap-method" class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold">POST /api/v1/samsat/verify-only</span>
-              <span id="wiretap-status" class="px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 font-bold">200 OK • 42 ms</span>
-              <span id="wiretap-timestamp" class="text-slate-400">09:41:00 WIB</span>
-            </div>
-            <pre id="wiretap-json" class="font-mono-code text-xs leading-relaxed text-emerald-300 whitespace-pre-wrap break-words"></pre>
-          </div>
-        </div>
-      </div>
-
-      <!-- ================================================================= -->
-      <!-- RIGHT TAB 2: MESIN SPLIT-PAYMENT & JURNAL AKRUAL SAP (<= H+1)     -->
-      <!-- ================================================================= -->
-      <div id="rtab-panel-2" class="hidden space-y-4">
-        <!-- Visual Ring-Fence Diagram proving Asas Bruto (PP No. 12/2019) -->
-        <div class="bg-[#111C3D] border border-slate-700/80 rounded-2xl p-4 shadow-xl space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2">
+          <!-- Input Fields -->
+          <div class="space-y-4">
             <div>
-              <h2 class="text-sm font-extrabold text-white">Arsitektur Ring-Fence Asas Bruto (PP No. 12/2019)</h2>
-              <p class="text-xs text-slate-400">Pemisahan mutlak belanja pengembangan sistem dari aliran kas penerimaan pajak daerah</p>
-            </div>
-            <span class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
-              Audit BPK RI Compliant
-            </span>
-          </div>
-
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-            <!-- Lapis A -->
-            <div class="bg-[#0B132B] border border-sky-500/40 rounded-xl p-3.5 space-y-2">
-              <div class="flex items-center justify-between">
-                <span class="text-xs font-extrabold text-sky-400">Lapis A — Anggaran Sistem</span>
-                <span class="text-[10px] font-mono-code px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-300">NON-PAJAK</span>
-              </div>
-              <div class="space-y-1 text-xs">
-                <div class="flex justify-between">
-                  <span class="text-slate-400">DPA APBD Prov. Sumut</span>
-                  <span class="font-mono-code font-bold text-white">Rp67,50 Miliar</span>
-                </div>
-                <div class="flex justify-between">
-                  <span class="text-slate-400">Co-financing PT Bank Sumut</span>
-                  <span class="font-mono-code font-bold text-white">Rp22,00 Miliar</span>
-                </div>
-                <div class="flex justify-between pt-1 border-t border-slate-800">
-                  <span class="font-bold text-sky-300">Total Belanja Sistem</span>
-                  <span class="font-mono-code font-extrabold text-sky-300">Rp89,50 Miliar</span>
-                </div>
-              </div>
-              <p class="text-[11px] text-emerald-400 font-semibold">
-                Terisolasi 100% dari Rekening Kas Pajak — 0% Potongan Fee
-              </p>
+              <label for="citizen-nik" class="block text-sm font-bold text-slate-700 mb-1.5">
+                Nomor Induk Kependudukan (NIK)
+              </label>
+              <input id="citizen-nik" type="text" maxlength="16" value="1204011508880002" placeholder="Masukkan 16 digit NIK"
+                     class="w-full px-4 py-3 rounded-xl border-2 border-slate-300 focus:border-emerald-500 focus:outline-none text-base font-semibold tracking-wide" />
             </div>
 
-            <!-- Lapis B -->
-            <div id="ringfence-lapis-b" class="bg-[#0B132B] border border-emerald-500/40 rounded-xl p-3.5 space-y-2">
-              <div class="flex items-center justify-between">
-                <span class="text-xs font-extrabold text-emerald-400">Lapis B — RKUD Provinsi</span>
-                <span class="text-[10px] font-mono-code px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300">100% BRUTO</span>
-              </div>
-              <div class="text-xl font-mono-code font-extrabold text-white" id="total-rkud-prov">
-                Rp1.250.000
-              </div>
-              <p class="text-xs text-slate-300">
-                Akumulasi Pokok PKB &amp; BBNKB masuk utuh 100% ke RKUD Provinsi Sumatera Utara tanpa potongan MDR.
-              </p>
-              <span class="inline-block text-[10px] font-mono-code text-emerald-400">
-                Settlement Real-Time SNAP BI
-              </span>
-            </div>
-
-            <!-- Lapis C -->
-            <div id="ringfence-lapis-c" class="bg-[#0B132B] border border-amber-500/40 rounded-xl p-3.5 space-y-2">
-              <div class="flex items-center justify-between">
-                <span class="text-xs font-extrabold text-amber-400">Lapis C — Opsen PKB 66%</span>
-                <span class="text-[10px] font-mono-code px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300">33 RKUD</span>
-              </div>
-              <div class="text-xl font-mono-code font-extrabold text-amber-300" id="total-rkud-opsen">
-                Rp825.000
-              </div>
-              <div class="text-[11px] text-slate-300 space-y-0.5" id="opsen-distribution-list">
-                <div>• Kab. Nias Selatan: <span class="font-mono-code text-amber-300">Rp825.000</span></div>
-                <div>• Kota Medan &amp; 31 Kab/Kota: <span class="font-mono-code text-slate-400">Tersinkron &lt;= H+1</span></div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Auto-Generated SAP Accrual Journal -->
-        <div class="bg-[#111C3D] border border-slate-700/80 rounded-2xl p-4 shadow-xl space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h3 class="text-sm font-extrabold text-white">Jurnal Akrual SAP Otomatis (Pelunasan &lt;= H+1)</h3>
-              <p class="text-xs text-slate-400" id="sap-journal-ref">Ref Transaksi: TRX-SUMUT-2026-88412 (BB 1428 QA)</p>
+              <label for="citizen-plate" class="block text-sm font-bold text-slate-700 mb-1.5">
+                Nomor Polisi / Pelat Kendaraan
+              </label>
+              <input id="citizen-plate" type="text" value="BB 1428 QA" placeholder="Contoh: BB 1428 QA"
+                     class="w-full px-4 py-3 rounded-xl border-2 border-slate-300 focus:border-emerald-500 focus:outline-none text-base font-extrabold uppercase tracking-wider" />
             </div>
-            <span class="px-2.5 py-1 rounded-lg bg-emerald-500/20 border border-emerald-500/40 text-xs font-mono-code font-extrabold text-emerald-300">
-              Saldo Akhir Utang PFK: Rp0
-            </span>
-          </div>
 
-          <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse text-xs">
-              <thead>
-                <tr class="border-b border-slate-700 text-slate-400 font-bold">
-                  <th class="py-2 px-2">Tahap</th>
-                  <th class="py-2 px-2">Kode &amp; Nama Akun SAP</th>
-                  <th class="py-2 px-2 text-right">Debit (Rp)</th>
-                  <th class="py-2 px-2 text-right">Kredit (Rp)</th>
-                </tr>
-              </thead>
-              <tbody id="sap-journal-tbody" class="divide-y divide-slate-800/80 font-mono-code">
-                <!-- Populated dynamically -->
-              </tbody>
-            </table>
+            <button onclick="checkCitizenBill()" class="w-full py-3.5 px-5 rounded-xl bg-[#0B132B] hover:bg-[#132247] text-white font-extrabold text-base shadow-lg transition flex items-center justify-center gap-2">
+              <svg class="w-5 h-5 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+              </svg>
+              <span>Cek Tagihan Sekarang</span>
+            </button>
           </div>
         </div>
 
-        <!-- SHA-256 Immutable Audit Trail -->
-        <div class="bg-[#070D1F] border border-slate-700/80 rounded-2xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div class="space-y-1">
-            <div class="flex items-center gap-2">
-              <span class="text-xs font-extrabold text-emerald-400">SHA-256 Immutable Audit Trail (Siap Audit BPK RI)</span>
-              <span class="text-[10px] font-mono-code px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300">Terkunci Permanen</span>
-            </div>
-            <p class="text-[11px] font-mono-code text-slate-400">
-              Prev Hash: <span id="audit-prev-hash" class="text-slate-300">00008a4f91c2b7e6...</span> &rarr; Current Hash: <span id="audit-curr-hash" class="text-emerald-300">9f84c2a19d7e4b03...</span>
-            </p>
-            <p class="text-[11px] font-mono-code text-slate-400">
-              Idempotency Key: <span id="audit-idemp-key" class="text-amber-300">IDEMP-SUMUT-2026-88412</span> • Timestamp: <span id="audit-ts">09:41:00 WIB</span>
-            </p>
-          </div>
-        </div>
-      </div>
-
-      <!-- ================================================================= -->
-      <!-- RIGHT TAB 3: PERISAI UU PDP, KEAMANAN & ETIKA AI                  -->
-      <!-- ================================================================= -->
-      <div id="rtab-panel-3" class="hidden space-y-4">
-        <!-- Compliance Cards: UU No. 27/2022 (UU PDP) & PP No. 33/2026 -->
-        <div class="bg-[#111C3D] border border-slate-700/80 rounded-2xl p-4 shadow-xl space-y-3">
-          <div class="flex items-center justify-between">
-            <h2 class="text-sm font-extrabold text-white">Kepatuhan UU No. 27/2022 (UU PDP) &amp; PP No. 33/2026</h2>
-            <span class="text-[11px] font-bold px-2.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300">100% Patuh</span>
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
-            <div class="bg-[#0B132B] border border-slate-700/80 rounded-xl p-3">
-              <span class="text-slate-400 block text-[11px]">DPIA (Penilaian Dampak Perlindungan Data)</span>
-              <span class="font-bold text-emerald-400 text-sm mt-0.5 block">Disetujui &amp; Terdokumentasi</span>
-            </div>
-            <div class="bg-[#0B132B] border border-slate-700/80 rounded-xl p-3">
-              <span class="text-slate-400 block text-[11px]">Pejabat Pelindung Data Pribadi (DPO)</span>
-              <span class="font-bold text-emerald-400 text-sm mt-0.5 block">Independen &amp; Aktif</span>
-            </div>
-            <div class="bg-[#0B132B] border border-slate-700/80 rounded-xl p-3">
-              <span class="text-slate-400 block text-[11px]">Enkripsi Tingkat Kolom</span>
-              <span class="font-bold text-sky-300 text-sm mt-0.5 block">AES-256 + Rotasi KMS Otomatis (30 Hari)</span>
-            </div>
-            <div class="bg-[#0B132B] border border-slate-700/80 rounded-xl p-3">
-              <span class="text-slate-400 block text-[11px]">Keamanan Kanal &amp; TTE</span>
-              <span class="font-bold text-amber-300 text-sm mt-0.5 block">TLS 1.3 mTLS + BSrE-BSSN</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- Monitor Tata Kelola Etika AI -->
-        <div class="bg-[#111C3D] border border-slate-700/80 rounded-2xl p-4 shadow-xl space-y-3">
-          <div class="flex items-center justify-between">
-            <h3 class="text-sm font-extrabold text-white">Monitor Tata Kelola Etika AI (Zero Function Creep)</h3>
-            <span class="text-[11px] font-mono-code text-amber-400">Audit Non-Diskriminasi</span>
-          </div>
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5">
-            <div class="bg-[#0B132B] border border-emerald-500/30 rounded-xl p-3 space-y-1">
-              <div class="text-lg font-mono-code font-extrabold text-emerald-400">0 Modul Face Recognition</div>
-              <p class="text-[11px] text-slate-300">
-                Pencegahan ketat perluasan fungsi kamera ANPR/ETLE terhadap privasi warga.
-              </p>
-            </div>
-            <div class="bg-[#0B132B] border border-sky-500/30 rounded-xl p-3 space-y-1">
-              <div class="text-lg font-mono-code font-extrabold text-sky-400">100% Verifikasi Pemeriksa ASN</div>
-              <p class="text-[11px] text-slate-300">
-                Prinsip <em>Human-in-the-Loop</em> wajib sebelum penetapan koreksi atau blokir.
-              </p>
-            </div>
-            <div class="bg-[#0B132B] border border-amber-500/30 rounded-xl p-3 space-y-1">
-              <div class="text-lg font-mono-code font-extrabold text-amber-400">Audit Bias Wilayah &lt;= 0,1%</div>
-              <p class="text-[11px] text-slate-300">
-                <em>False-positive rate</em> Kota Medan (0,07%) vs Kepulauan Nias (0,08%) — non-diskriminatif.
-              </p>
-            </div>
-          </div>
-        </div>
-
-        <!-- Chaos & Failover Simulator -->
-        <div class="bg-[#111C3D] border border-slate-700/80 rounded-2xl p-4 shadow-xl space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2">
+        <!-- Right Column: Transparent Bill & Payment Card -->
+        <div class="lg:col-span-7 bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 shadow-sm space-y-5">
+          <!-- Verified Vehicle Header -->
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-200">
             <div>
-              <h3 class="text-sm font-extrabold text-white">Chaos &amp; Failover Simulator (Uji Ketahanan Infrastruktur)</h3>
-              <p class="text-xs text-slate-400">Simulasikan gangguan node kritis untuk menguji pemulihan otomatis RTO &lt;= 15 Menit &amp; RPO = 0</p>
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-900 text-xs font-bold">
+                  <svg class="w-3.5 h-3.5 text-emerald-600" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+                  NIK Cocok (Verify-Only Dukcapil)
+                </span>
+                <span id="bill-region-pill" class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-900 text-xs font-bold">
+                  Wilayah: Kab. Nias
+                </span>
+              </div>
+              <h3 id="bill-vehicle-title" class="text-lg sm:text-xl font-extrabold text-[#0B132B] mt-2">
+                Toyota Avanza 1.3 G (2022) — BB 1428 QA
+              </h3>
+              <p id="bill-owner-masked" class="text-xs sm:text-sm text-slate-500 font-medium">
+                Pemilik Terverifikasi: H****** Z***** • Masa Berlaku Pajak Tahunan
+              </p>
             </div>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-2">
-            <button onclick="simulateChaos('pdn')" class="py-2 px-3 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/40 text-rose-300 font-bold text-xs text-left transition">
-              Simulasi: Pusat Data Nasional (PDN) Mati
-            </button>
-            <button onclick="simulateChaos('bank')" class="py-2 px-3 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/40 text-rose-300 font-bold text-xs text-left transition">
-              Simulasi: Koneksi Bank / SNAP BI Terputus
-            </button>
-            <button onclick="simulateChaos('regident')" class="py-2 px-3 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/40 text-rose-300 font-bold text-xs text-left transition">
-              Simulasi: API Regident Polri Terputus
-            </button>
-            <button onclick="simulateChaos('normal')" class="py-2 px-3 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-300 font-bold text-xs text-center transition">
-              Pulihkan Normal
-            </button>
-          </div>
-
-          <!-- Live Automated Recovery Timeline Box -->
-          <div id="chaos-status-box" class="bg-[#070D1F] border border-emerald-500/40 rounded-xl p-3.5 space-y-1.5 text-xs">
+          <!-- Transparent Itemized Breakdown (Asas Bruto) -->
+          <div class="space-y-3">
             <div class="flex items-center justify-between">
-              <span id="chaos-headline" class="font-extrabold text-emerald-400">
-                Status Infrastruktur: Seluruh Klaster Multi-Region Aktif &amp; Sehat
-              </span>
-              <span id="chaos-rto-badge" class="font-mono-code text-[11px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold">
-                RTO &lt;= 15 Menit • RPO = 0
-              </span>
+              <span class="text-sm font-extrabold text-slate-800">Rincian Tagihan Pajak (Transparan &amp; Asas Bruto)</span>
+              <span class="text-xs font-semibold text-slate-500">100% Masuk Kas Daerah</span>
             </div>
-            <p id="chaos-detail" class="text-slate-300 font-mono-code text-[11px]">
-              Circuit Breaker Siaga • Antrean Idempoten Persisten Aktif • Ketersediaan API SLA: 99,9% Terjaga.
+
+            <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200/90 space-y-3 text-sm">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <span class="font-bold text-slate-800 block">Pokok PKB</span>
+                  <span class="text-xs text-slate-500">100% Bruto langsung ke Kas Provinsi Sumut (RKUD Provinsi)</span>
+                </div>
+                <span id="bill-pokok" class="font-extrabold text-slate-900 shrink-0">Rp1.250.000</span>
+              </div>
+
+              <div class="flex items-start justify-between gap-2 pt-2.5 border-t border-slate-200/80">
+                <div>
+                  <span class="font-bold text-amber-900 block">Opsen PKB 66%</span>
+                  <span id="bill-opsen-dest" class="text-xs text-amber-800">Langsung ke Kas Daerah (RKUD Kab. Nias)</span>
+                </div>
+                <span id="bill-opsen" class="font-extrabold text-amber-700 shrink-0">Rp825.000</span>
+              </div>
+
+              <div class="flex items-start justify-between gap-2 pt-2.5 border-t border-slate-200/80">
+                <div>
+                  <span class="font-bold text-slate-800 block">SWDKLLJ (Jasa Raharja)</span>
+                  <span class="text-xs text-slate-500">Sumbangan Wajib Dana Kecelakaan Lalu Lintas Jalan</span>
+                </div>
+                <span id="bill-swdkllj" class="font-extrabold text-slate-900 shrink-0">Rp143.000</span>
+              </div>
+
+              <!-- Zero MDR Highlight Box -->
+              <div class="flex items-center justify-between gap-2 bg-emerald-50 p-3 rounded-xl border border-emerald-300">
+                <div>
+                  <span class="font-extrabold text-emerald-950 block">Biaya Admin / Potongan MDR</span>
+                  <span class="text-xs text-emerald-800">Bebas potongan melalui kanal resmi SNAP BI</span>
+                </div>
+                <span class="font-extrabold text-emerald-700 text-base shrink-0">Rp0 (Gratis 100%)</span>
+              </div>
+
+              <div class="flex items-center justify-between pt-3 border-t-2 border-slate-300">
+                <span class="text-base font-extrabold text-[#0B132B]">Total yang Dibayar Warga</span>
+                <span id="bill-total" class="text-xl sm:text-2xl font-extrabold text-[#0B132B]">Rp2.218.000</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Payment Method Selection -->
+          <div class="space-y-2.5">
+            <label class="block text-sm font-bold text-slate-800">Pilih Metode Pembayaran (Gratis Biaya Admin):</label>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <button id="pay-method-qris" onclick="selectPaymentMethod('QRIS Nasional SNAP BI')" class="p-3.5 rounded-2xl border-2 border-emerald-600 bg-emerald-50/70 text-left transition flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white font-extrabold text-xs flex items-center justify-center shrink-0">
+                  QRIS
+                </div>
+                <div>
+                  <span class="font-extrabold text-sm text-slate-900 block">QRIS Nasional SNAP BI</span>
+                  <span class="text-xs text-emerald-800 font-semibold">Scan semua e-Wallet &amp; m-Banking</span>
+                </div>
+              </button>
+
+              <button id="pay-method-va" onclick="selectPaymentMethod('Virtual Account Bank Sumut')" class="p-3.5 rounded-2xl border border-slate-300 bg-white hover:bg-slate-50 text-left transition flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-[#0B132B] text-white font-extrabold text-xs flex items-center justify-center shrink-0">
+                  VA
+                </div>
+                <div>
+                  <span class="font-extrabold text-sm text-slate-900 block">Virtual Account Bank Sumut</span>
+                  <span class="text-xs text-slate-500 font-semibold">Transfer ATM / Mobile Banking</span>
+                </div>
+              </button>
+            </div>
+          </div>
+
+          <!-- Primary Action CTA -->
+          <button id="btn-citizen-pay" onclick="submitCitizenPayment()" class="w-full py-4 px-6 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-base sm:text-lg shadow-lg shadow-emerald-600/25 transition flex items-center justify-center gap-2">
+            <span>Bayar Sekarang — Rp2.218.000</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- ================================================================= -->
+      <!-- SUB-MENU 2: BUKTI BAYAR (e-TBPKP DIGITAL)                         -->
+      <!-- ================================================================= -->
+      <div id="subpanel-2" class="hidden max-w-3xl mx-auto">
+        <div class="bg-white rounded-3xl p-6 sm:p-8 border-2 border-emerald-500 shadow-lg space-y-6">
+          <!-- Certificate Header -->
+          <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4 pb-5 border-b border-slate-200">
+            <div class="space-y-1.5">
+              <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100 text-emerald-900 text-xs font-extrabold">
+                <svg class="w-4 h-4 text-emerald-600" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+                LUNAS &amp; SAH SECARA HUKUM (TANPA PERLU CETAK STIKER FISIK)
+              </div>
+              <h3 class="text-xl sm:text-2xl font-extrabold text-[#0B132B]">
+                Tanda Bukti Pelunasan Kewajiban Pembayaran (e-TBPKP)
+              </h3>
+              <p class="text-sm text-slate-600 font-medium">
+                Pemerintah Provinsi Sumatera Utara • Badan Pendapatan Daerah
+              </p>
+              <p id="cert-reg-number" class="text-xs font-bold text-slate-500">
+                Nomor Register: ETBPKP-2026-SUMUT-88412
+              </p>
+            </div>
+
+            <!-- Crisp SVG QR Code -->
+            <div class="flex flex-col items-center bg-slate-50 p-3 rounded-2xl border border-slate-200 shrink-0 self-start">
+              <svg viewBox="0 0 36 36" class="w-24 h-24 fill-[#0B132B]">
+                <rect x="2" y="2" width="10" height="10" rx="1.5"/>
+                <rect x="4" y="4" width="6" height="6" fill="white"/>
+                <rect x="5.5" y="5.5" width="3" height="3"/>
+                <rect x="24" y="2" width="10" height="10" rx="1.5"/>
+                <rect x="26" y="4" width="6" height="6" fill="white"/>
+                <rect x="27.5" y="5.5" width="3" height="3"/>
+                <rect x="2" y="24" width="10" height="10" rx="1.5"/>
+                <rect x="4" y="26" width="6" height="6" fill="white"/>
+                <rect x="5.5" y="27.5" width="3" height="3"/>
+                <rect x="15" y="3" width="3" height="3"/>
+                <rect x="19" y="6" width="3" height="6"/>
+                <rect x="14" y="14" width="8" height="8" rx="1"/>
+                <rect x="16" y="16" width="4" height="4" fill="white"/>
+                <rect x="4" y="15" width="6" height="3"/>
+                <rect x="25" y="15" width="8" height="3"/>
+                <rect x="15" y="25" width="4" height="8"/>
+                <rect x="22" y="24" width="5" height="4"/>
+                <rect x="29" y="26" width="5" height="7"/>
+              </svg>
+              <span class="text-[11px] font-bold text-slate-600 mt-1.5">Pindai Verifikasi</span>
+            </div>
+          </div>
+
+          <!-- Vehicle & Owner Summary -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-slate-50 p-4 rounded-2xl border border-slate-200 text-sm">
+            <div>
+              <span class="text-xs text-slate-500 block">Nomor Polisi / TNKB</span>
+              <span id="cert-plate" class="text-base font-extrabold text-[#0B132B]">BB 1428 QA</span>
+            </div>
+            <div>
+              <span class="text-xs text-slate-500 block">Nama Pemilik (Tersamarkan)</span>
+              <span id="cert-owner" class="text-base font-extrabold text-[#0B132B]">H****** Z*****</span>
+            </div>
+            <div>
+              <span class="text-xs text-slate-500 block">Kendaraan</span>
+              <span id="cert-model" class="font-bold text-slate-800">Toyota Avanza 1.3 G (2022)</span>
+            </div>
+            <div>
+              <span class="text-xs text-slate-500 block">Kanal Pembayaran</span>
+              <span id="cert-channel" class="font-bold text-emerald-700">QRIS Nasional SNAP BI (Admin Rp0)</span>
+            </div>
+          </div>
+
+          <!-- Transparent Split Allocation -->
+          <div class="space-y-2.5">
+            <span class="text-sm font-extrabold text-slate-800 block">Distribusi Penerimaan Pajak (Asas Bruto):</span>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm">
+              <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
+                <span class="text-xs text-slate-500 block">Kas Provinsi Sumut (RKUD)</span>
+                <span id="cert-pokok" class="text-base font-extrabold text-[#0B132B]">Rp1.250.000</span>
+              </div>
+              <div class="p-3.5 rounded-2xl bg-amber-50 border border-amber-200">
+                <span id="cert-opsen-label" class="text-xs text-amber-800 block">Opsen PKB 66% (RKUD Kab. Nias)</span>
+                <span id="cert-opsen" class="text-base font-extrabold text-amber-800">Rp825.000</span>
+              </div>
+              <div class="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200">
+                <span class="text-xs text-emerald-800 block">Total Lunas (Termasuk SWDKLLJ)</span>
+                <span id="cert-total" class="text-base font-extrabold text-emerald-700">Rp2.218.000</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- TTE BSrE-BSSN & Service Speed Badge -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="p-4 rounded-2xl bg-[#0B132B] text-white flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0">
+                <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                </svg>
+              </div>
+              <div>
+                <span class="text-xs font-extrabold text-emerald-400 block">Tanda Tangan Elektronik (TTE)</span>
+                <span class="text-sm font-bold text-white">Tersertifikasi BSrE-BSSN</span>
+              </div>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0">
+                <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+              </div>
+              <div>
+                <span class="text-xs font-extrabold text-emerald-800 block">Kecepatan Layanan</span>
+                <span class="text-sm font-extrabold text-emerald-950">1 Menit 42 Detik — Tanpa Antre di Kantor Samsat</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="flex flex-col sm:flex-row gap-3 pt-2">
+            <button onclick="downloadETBPKPPdf()" class="flex-1 py-3.5 px-5 rounded-xl bg-[#0B132B] hover:bg-[#132247] text-white font-bold text-sm shadow transition flex items-center justify-center gap-2">
+              <svg class="w-5 h-5 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+              </svg>
+              <span>Unduh e-TBPKP (PDF Resmi)</span>
+            </button>
+            <button onclick="verifyDocumentBSrE()" class="flex-1 py-3.5 px-5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border-2 border-emerald-600 text-emerald-950 font-bold text-sm transition flex items-center justify-center gap-2">
+              <svg class="w-5 h-5 text-emerald-700" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              <span>Cek Keaslian Dokumen TTE</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================================================================= -->
+      <!-- SUB-MENU 3: BLOKIR KENDARAAN TERJUAL (ISOLASI KTMDU)              -->
+      <!-- ================================================================= -->
+      <div id="subpanel-3" class="hidden max-w-2xl mx-auto">
+        <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-5">
+          <div class="space-y-1.5">
+            <span class="inline-block text-xs font-bold px-3 py-1 rounded-full bg-amber-100 text-amber-900">
+              Perlindungan Wajib Pajak • Isolasi KTMDU
+            </span>
+            <h3 class="text-xl font-extrabold text-[#0B132B]">Lapor Jual &amp; Blokir Kendaraan Mandiri</h3>
+            <p class="text-sm text-slate-600 leading-relaxed">
+              Sudah menjual kendaraan atau kendaraan tidak lagi beroperasi? Laporkan secara mandiri di sini agar NIK Anda terbebas dari tagihan pajak fiktif (KTMDU) di tahun berikutnya.
+            </p>
+          </div>
+
+          <div class="space-y-4">
+            <div>
+              <label for="block-plate" class="block text-sm font-bold text-slate-700 mb-1.5">Nomor Polisi Kendaraan</label>
+              <input id="block-plate" type="text" value="BB 1428 QA" class="w-full px-4 py-3 rounded-xl border-2 border-slate-300 text-base font-extrabold uppercase focus:border-amber-500 focus:outline-none" />
+            </div>
+
+            <div>
+              <label for="block-reason" class="block text-sm font-bold text-slate-700 mb-1.5">Alasan Pelaporan Blokir</label>
+              <select id="block-reason" class="w-full px-4 py-3 rounded-xl border-2 border-slate-300 text-sm font-semibold bg-white focus:border-amber-500 focus:outline-none">
+                <option value="Kendaraan Sudah Dijual / Pindah Kepemilikan">Kendaraan Sudah Dijual / Pindah Kepemilikan</option>
+                <option value="Kendaraan Rusak Berat / Tidak Beroperasi Lagi">Kendaraan Rusak Berat / Tidak Beroperasi Lagi</option>
+                <option value="Kendaraan Hilang (Disertai Laporan Kepolisian)">Kendaraan Hilang (Disertai Laporan Kepolisian)</option>
+              </select>
+            </div>
+
+            <label class="flex items-start gap-3 p-3.5 rounded-2xl bg-slate-50 border border-slate-200 cursor-pointer">
+              <input id="block-confirm-check" type="checkbox" checked class="w-5 h-5 mt-0.5 rounded text-emerald-600 focus:ring-emerald-500" />
+              <span class="text-xs sm:text-sm text-slate-700 font-medium leading-relaxed">
+                Saya menyatakan dengan sebenar-benarnya bahwa kendaraan tersebut telah berpindah tangan/tidak lagi dalam penguasaan saya.
+              </span>
+            </label>
+
+            <button onclick="submitVehicleBlock()" class="w-full py-3.5 px-5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold text-base shadow transition">
+              Ajukan Blokir Mandiri Sekarang
+            </button>
+          </div>
+
+          <!-- Instant Verified Status Box -->
+          <div id="block-status-card" class="hidden p-4 rounded-2xl bg-emerald-50 border-2 border-emerald-400 space-y-1.5">
+            <div class="flex items-center gap-2 text-emerald-900 font-extrabold text-sm">
+              <svg class="w-5 h-5 text-emerald-600" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+              <span>Status: Blokir Mandiri Aktif (KTMDU Terisolasi)</span>
+            </div>
+            <p id="block-status-desc" class="text-xs sm:text-sm text-emerald-800">
+              Kendaraan BB 1428 QA telah ditandai berpindah tangan. NIK Anda terlindungi dari penerbitan tagihan pajak fiktif.
             </p>
           </div>
         </div>
       </div>
 
       <!-- ================================================================= -->
-      <!-- RIGHT TAB 4: 5-SCENARIO LAB TEST RUNNER (TABEL 13)                -->
+      <!-- SUB-MENU 4: KOREKSI DATA / NJKB                                   -->
       <!-- ================================================================= -->
-      <div id="rtab-panel-4" class="hidden space-y-4">
-        <div class="bg-[#111C3D] border border-slate-700/80 rounded-2xl p-4 shadow-xl space-y-4">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-700/80 pb-3">
+      <div id="subpanel-4" class="hidden max-w-2xl mx-auto">
+        <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
-              <h2 class="text-sm sm:text-base font-extrabold text-white">
-                Matriks Pengujian &amp; Validasi Sistem End-to-End (Tabel 13 Laporan Akhir)
-              </h2>
-              <p class="text-xs text-slate-400">
-                Eksekusi otomatis seluruh skenario pembuktian kinerja, akuntansi SAP, dan keamanan UU PDP
-              </p>
+              <h3 class="text-xl font-extrabold text-[#0B132B]">Pengajuan Koreksi Data &amp; NJKB</h3>
+              <p class="text-sm text-slate-600">Setiap pengajuan diperiksa langsung oleh Petugas ASN Bapenda.</p>
             </div>
-            <button id="btn-run-all-labs" onclick="runAllLabScenarios()" class="py-2.5 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs shadow-lg shadow-emerald-500/20 transition shrink-0 flex items-center gap-2">
-              <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z" clip-rule="evenodd"/></svg>
-              <span>Jalankan Semua Uji Lab (5 Skenario)</span>
+            <span class="px-3 py-1 rounded-full bg-sky-100 text-sky-900 text-xs font-extrabold self-start sm:self-center">
+              SLA Maksimal 3 Hari Kerja
+            </span>
+          </div>
+
+          <div class="space-y-4">
+            <div>
+              <label for="corr-category" class="block text-sm font-bold text-slate-700 mb-1.5">Jenis Data yang Dikoreksi</label>
+              <select id="corr-category" class="w-full px-4 py-3 rounded-xl border-2 border-slate-300 text-sm font-semibold bg-white focus:border-sky-500 focus:outline-none">
+                <option value="Penyesuaian Nilai Jual Kendaraan Bermotor (NJKB)">Penyesuaian Nilai Jual Kendaraan Bermotor (NJKB)</option>
+                <option value="Koreksi Tarif Pajak Progresif (Kepemilikan Pertama)">Koreksi Tarif Pajak Progresif (Kepemilikan Pertama)</option>
+                <option value="Pemutakhiran Alamat Domisili Kabupaten/Kota">Pemutakhiran Alamat Domisili Kabupaten/Kota</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="corr-notes" class="block text-sm font-bold text-slate-700 mb-1.5">Keterangan Singkat</label>
+              <textarea id="corr-notes" rows="2" class="w-full px-4 py-3 rounded-xl border-2 border-slate-300 text-sm focus:border-sky-500 focus:outline-none">Mohon penyesuaian status kepemilikan pertama sesuai Kartu Keluarga terbaru.</textarea>
+            </div>
+
+            <button onclick="submitCorrectionRequest()" class="w-full py-3.5 px-5 rounded-xl bg-[#0B132B] hover:bg-[#132247] text-white font-extrabold text-base shadow transition">
+              Kirim Permohonan Koreksi
             </button>
           </div>
 
-          <div id="lab-scenarios-list" class="space-y-2.5">
-            <!-- Populated by JS -->
+          <!-- Live Ticket Tracking Card -->
+          <div class="p-4 rounded-2xl bg-sky-50 border border-sky-200 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span id="corr-ticket-no" class="text-sm font-extrabold text-sky-950">Nomor Tiket: TKT-SUMUT-2026-0891</span>
+              <span class="px-2.5 py-0.5 rounded-full bg-sky-200 text-sky-950 text-xs font-bold">
+                Verifikasi Petugas ASN
+              </span>
+            </div>
+            <p id="corr-ticket-summary" class="text-xs sm:text-sm text-sky-900">
+              Kategori: Penyesuaian Nilai Jual Kendaraan Bermotor (NJKB)
+            </p>
+            <div class="flex items-center justify-between pt-2 border-t border-sky-200 text-xs font-bold text-sky-950">
+              <span>Target Penyelesaian: SLA Maksimal 3 Hari Kerja</span>
+              <span id="corr-sla-timer" class="text-emerald-700">Sisa Waktu: 71 Jam 59 Menit</span>
+            </div>
           </div>
         </div>
       </div>
 
     </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 2: AGEN BUMDES (WILAYAH 3T)                                     -->
+    <!-- =================================================================== -->
+    <section id="section-role-2" class="hidden space-y-6 animate-fade-up">
+      <!-- BUMDes Identity & Strict Regulatory Banner -->
+      <div class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 shadow-sm space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div>
+            <span class="inline-block text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-amber-100 text-amber-900">
+              Titik Layanan Masyarakat Pedesaan &amp; Kepulauan (Wilayah 3T)
+            </span>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-[#0B132B] mt-1.5">
+              BUMDesa Maju Bersama — Kec. Teluk Dalam, Kab. Nias Selatan
+            </h2>
+            <p class="text-sm text-slate-600">
+              Membantu warga desa membayar PKB secara mudah tanpa perlu menempuh perjalanan jauh ke kota kabupaten.
+            </p>
+          </div>
+          <div class="px-4 py-2.5 rounded-2xl bg-[#0B132B] text-white text-xs shrink-0">
+            <span class="text-slate-300 block">Status Kemitraan</span>
+            <span class="font-extrabold text-emerald-400 text-sm">Mitra Resmi Bapenda Sumut</span>
+          </div>
+        </div>
+
+        <!-- Mandatory Pasal 115 PP No. 35/2023 Compliance Banner -->
+        <div class="p-4 rounded-2xl bg-amber-50 border-2 border-amber-500 flex items-start gap-3.5">
+          <div class="w-10 h-10 rounded-xl bg-amber-500 text-slate-950 flex items-center justify-center shrink-0 mt-0.5">
+            <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+            </svg>
+          </div>
+          <div>
+            <h3 class="text-sm sm:text-base font-extrabold text-amber-950">
+              Titik Terima Resmi — Wajib Non-Tunai (Dilarang Memungut Biaya Tambahan / Pasal 115 PP No. 35/2023)
+            </h3>
+            <p class="text-xs sm:text-sm text-amber-900 mt-0.5">
+              Agen BUMDes dilarang keras menerima uang tunai di luar kanal resmi SNAP BI maupun mengenakan biaya jasa tambahan kepada warga.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- High-Contrast Large-Button Rural Assisted Lookup & Payment -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Left: Citizen Plate Lookup -->
+        <div class="lg:col-span-5 bg-white rounded-3xl p-6 border-2 border-slate-200 shadow-sm space-y-4">
+          <h3 class="text-lg font-extrabold text-[#0B132B]">1. Cek Tagihan Warga Desa</h3>
+          <p class="text-sm text-slate-600">
+            Masukkan Nomor Polisi kendaraan warga. Demi keamanan privasi, NIK dan nama lengkap warga otomatis disamarkan di layar agen.
+          </p>
+
+          <div>
+            <label for="bumdes-plate-input" class="block text-sm font-bold text-slate-700 mb-1.5">Nomor Polisi Kendaraan Warga</label>
+            <input id="bumdes-plate-input" type="text" value="BB 2719 QA" class="w-full px-4 py-3.5 rounded-xl border-2 border-slate-300 text-lg font-extrabold uppercase tracking-wider focus:border-emerald-600 focus:outline-none" />
+          </div>
+
+          <button onclick="lookupBumdesBill()" class="w-full py-4 px-5 rounded-2xl bg-[#0B132B] hover:bg-[#132247] text-white font-extrabold text-base shadow transition">
+            Tampilkan Tagihan Warga
+          </button>
+        </div>
+
+        <!-- Right: Masked Citizen Summary & Non-Cash Payment -->
+        <div class="lg:col-span-7 bg-white rounded-3xl p-6 border-2 border-slate-200 shadow-sm space-y-5">
+          <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+            <h3 class="text-lg font-extrabold text-[#0B132B]">2. Konfirmasi &amp; Pembayaran Non-Tunai</h3>
+            <span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-900 text-xs font-extrabold">
+              Privasi Warga Terlindungi
+            </span>
+          </div>
+
+          <!-- Privacy-Masked Data Box -->
+          <div class="bg-slate-50 rounded-2xl p-4 sm:p-5 border border-slate-200 space-y-3 text-sm sm:text-base">
+            <div class="flex justify-between items-center">
+              <span class="text-slate-600 font-medium">NIK Pemilik (Disamarkan)</span>
+              <span class="font-extrabold text-slate-900">1204**********02</span>
+            </div>
+            <div class="flex justify-between items-center">
+              <span class="text-slate-600 font-medium">Nama Pemilik (Disamarkan)</span>
+              <span class="font-extrabold text-slate-900">B*** S******</span>
+            </div>
+            <div class="flex justify-between items-center">
+              <span class="text-slate-600 font-medium">Kendaraan &amp; Wilayah</span>
+              <span id="bumdes-vehicle-info" class="font-bold text-slate-800">Honda Supra X 125 • Kab. Nias Selatan</span>
+            </div>
+            <div class="flex justify-between items-center">
+              <span class="text-slate-600 font-medium">Biaya Jasa Agen / Admin</span>
+              <span class="font-extrabold text-emerald-700">Rp0 (Gratis)</span>
+            </div>
+            <div class="pt-3 border-t-2 border-slate-300 flex justify-between items-center">
+              <span class="font-extrabold text-[#0B132B]">Total Bayar Non-Tunai</span>
+              <span class="text-xl sm:text-2xl font-extrabold text-emerald-700">Rp485.000</span>
+            </div>
+          </div>
+
+          <button onclick="confirmBumdesPayment()" class="w-full py-4 px-6 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-base sm:text-lg shadow-lg transition">
+            Konfirmasi Pembayaran Non-Tunai SNAP BI
+          </button>
+
+          <!-- Receipt Confirmation & Anti-Pungli Integrity Button -->
+          <div id="bumdes-receipt-banner" class="hidden p-4 rounded-2xl bg-emerald-50 border border-emerald-300 text-sm text-emerald-950 font-semibold">
+            Bukti bayar digital resmi (e-TBPKP TTE BSrE-BSSN) telah diterbitkan dan dikirim ke nomor ponsel warga.
+          </div>
+
+          <div class="pt-2 border-t border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <p class="text-xs text-slate-500">
+              Menemukan praktik percaloan atau pungutan liar di titik layanan?
+            </p>
+            <button onclick="reportPungliBumdes()" class="py-2.5 px-4 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-300 text-rose-700 font-extrabold text-xs sm:text-sm transition shrink-0 flex items-center justify-center gap-1.5">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+              </svg>
+              <span>Laporkan Pungli / Calo</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 3: ARMADA KORPORASI (WAJIB PAJAK BADAN)                         -->
+    <!-- =================================================================== -->
+    <section id="section-role-3" class="hidden space-y-6 animate-fade-up">
+      <!-- Verified Corporate Header -->
+      <div class="bg-[#0B132B] text-white rounded-3xl p-6 shadow-md flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div class="space-y-1">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-xs font-bold">
+              Terverifikasi NIB / OSS-RBA: 9120300481922
+            </span>
+            <span class="px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-300 text-xs font-bold">
+              Wajib Pajak Badan
+            </span>
+          </div>
+          <h2 class="text-xl sm:text-2xl font-extrabold mt-1">
+            PT Trans Sumatera Logistik Nusantara
+          </h2>
+          <p class="text-sm text-slate-300">
+            Portal Pembayaran Kolektif &amp; Rekonsiliasi Pajak Armada Perusahaan
+          </p>
+        </div>
+
+        <div class="bg-[#132247] px-4 py-3 rounded-2xl border border-slate-700 text-sm shrink-0">
+          <span class="text-slate-400 text-xs block">Total Unit Siap Bayar</span>
+          <span class="text-xl font-extrabold text-white">150 Kendaraan</span>
+          <span class="text-xs text-emerald-400 block">120 Truk Logistik + 30 Kendaraan Niaga</span>
+        </div>
+      </div>
+
+      <!-- Fleet Batch Overview & Checkout -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Left: Searchable Sample Fleet Table -->
+        <div class="lg:col-span-7 bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h3 class="text-lg font-extrabold text-[#0B132B]">Daftar Kendaraan Armada (Batch 150 Unit)</h3>
+              <p class="text-xs text-slate-500">Cari berdasarkan nomor polisi atau wilayah operasional</p>
+            </div>
+            <input id="fleet-search-input" oninput="filterFleetTable()" type="text" placeholder="Cari pelat nomor / kota..." class="px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:border-emerald-500 focus:outline-none w-full sm:w-56" />
+          </div>
+
+          <div class="overflow-x-auto border border-slate-200 rounded-2xl">
+            <table class="w-full text-left border-collapse text-sm">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 text-xs uppercase">
+                  <th class="py-3 px-3.5 font-extrabold">No. Polisi</th>
+                  <th class="py-3 px-3.5 font-extrabold">Jenis Armada</th>
+                  <th class="py-3 px-3.5 font-extrabold">Wilayah RKUD</th>
+                  <th class="py-3 px-3.5 font-extrabold text-right">Tagihan Total</th>
+                </tr>
+              </thead>
+              <tbody id="fleet-table-tbody" class="divide-y divide-slate-100">
+                <!-- Populated by JS -->
+              </tbody>
+            </table>
+          </div>
+          <p class="text-xs text-slate-500">
+            *Menampilkan sampel unit utama beserta rekapitulasi penuh 150 unit kendaraan perusahaan.
+          </p>
+        </div>
+
+        <!-- Right: Collective Checkout Card -->
+        <div class="lg:col-span-5 bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 shadow-sm space-y-4">
+          <h3 class="text-lg font-extrabold text-[#0B132B]">Ringkasan Pembayaran Kolektif</h3>
+
+          <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200 space-y-2.5 text-sm">
+            <div class="flex justify-between">
+              <span class="text-slate-600">Pokok PKB (150 Unit ke Kas Provinsi)</span>
+              <span class="font-bold text-slate-900">Rp285.000.000</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-600">Opsen PKB 66% (33 Kas Kab/Kota)</span>
+              <span class="font-bold text-amber-700">Rp188.100.000</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-600">SWDKLLJ Jasa Raharja</span>
+              <span class="font-bold text-slate-900">Rp24.450.000</span>
+            </div>
+            <div class="flex justify-between items-center bg-emerald-50 px-3 py-2 rounded-xl border border-emerald-200">
+              <span class="font-bold text-emerald-950">Biaya Admin Bulk VA</span>
+              <span class="font-extrabold text-emerald-700">Rp0 (Gratis)</span>
+            </div>
+            <div class="pt-3 border-t-2 border-slate-300 flex justify-between items-center">
+              <span class="font-extrabold text-[#0B132B]">Total Pembayaran 150 Unit</span>
+              <span class="text-xl font-extrabold text-[#0B132B]">Rp497.550.000</span>
+            </div>
+          </div>
+
+          <div class="p-3 rounded-xl bg-slate-100 text-xs text-slate-700 flex justify-between items-center">
+            <span>Nomor Bulk Virtual Account (SNAP BI):</span>
+            <span class="font-extrabold text-[#0B132B]">88019-9120-3004-8192</span>
+          </div>
+
+          <button id="btn-fleet-pay" onclick="submitCorporatePayment()" class="w-full py-4 px-5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-base shadow-lg transition">
+            Bayar Kolektif 150 Unit (Bulk Virtual Account)
+          </button>
+
+          <!-- Post-Payment Corporate Documents -->
+          <div id="fleet-docs-panel" class="space-y-2.5 pt-2 border-t border-slate-200">
+            <span class="text-xs font-extrabold uppercase tracking-wider text-slate-500 block">
+              Dokumen Bukti Bayar &amp; Pajak Perusahaan
+            </span>
+            <button onclick="downloadCorporateZip()" class="w-full py-3 px-4 rounded-xl bg-[#0B132B] hover:bg-[#132247] text-white font-bold text-sm transition flex items-center justify-center gap-2">
+              <svg class="w-4 h-4 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+              </svg>
+              <span>Unduh Massal 150 e-TBPKP TTE (ZIP)</span>
+            </button>
+            <button onclick="toggleCorporateRecon()" class="w-full py-3 px-4 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-950 font-bold text-sm transition">
+              Lihat Ringkasan Rekonsiliasi Pajak Perusahaan
+            </button>
+
+            <div id="corporate-recon-card" class="hidden p-4 rounded-2xl bg-emerald-50 border border-emerald-300 text-xs sm:text-sm space-y-1 text-emerald-950">
+              <p class="font-extrabold">Rekonsiliasi Batch #BATCH-150-SUMUT Selesai</p>
+              <p>Seluruh 150 dokumen e-TBPKP bertanda tangan elektronik BSrE-BSSN telah terbit serentak, bebas selisih kas, dan siap digunakan sebagai lampiran pelaporan pajak perusahaan.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
   </main>
 
   <!-- ===================================================================== -->
-  <!-- JAVASCRIPT APPLICATION LOGIC                                          -->
+  <!-- CLEAN, NON-TECHNICAL PUBLIC FOOTER                                    -->
+  <!-- ===================================================================== -->
+  <footer class="bg-white border-t border-slate-200 mt-10">
+    <div class="max-w-6xl mx-auto px-4 py-6 flex flex-col md:flex-row items-center justify-between gap-4 text-xs sm:text-sm text-slate-600">
+      <div class="text-center md:text-left">
+        <p class="font-extrabold text-[#0B132B]">HORAS-Tax — Badan Pendapatan Daerah (Bapenda) Provinsi Sumatera Utara</p>
+        <p class="text-xs text-slate-500 mt-0.5">
+          Terintegrasi dengan Layanan SIGNAL Nasional, Pembayaran SNAP BI Bank Sumut (0% MDR), dan Perlindungan Data Pribadi (UU PDP).
+        </p>
+      </div>
+      <div class="flex flex-wrap items-center justify-center gap-2 text-xs font-bold">
+        <span class="px-3 py-1 rounded-full bg-slate-100 text-slate-700">Asas Bruto PP No. 12/2019</span>
+        <span class="px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">TTE BSrE-BSSN</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- INTERACTIVE JAVASCRIPT LOGIC                                          -->
   <!-- ===================================================================== -->
   <script>
     // =========================================================================
-    // STATE MANAGEMENT
+    // APPLICATION STATE
     // =========================================================================
-    const appState = {
-      activeMode: 'A',
-      activeSubTabA: 'bayar',
-      activeRightTab: 1,
-      is2GLite: true,
-      isOfflineMode: false,
+    const state = {
+      largeText: false,
+      offlineMode: false,
       offlineQueue: [],
-      selectedChannelA: 'QRIS Dinamis (SNAP BI)',
-      currentVehicle: {
+      selectedPaymentMethod: 'QRIS Nasional SNAP BI',
+      citizen: {
         nik: '1204011508880002',
-        tnkb: 'BB 1428 QA',
+        plate: 'BB 1428 QA',
+        ownerMasked: 'H****** Z*****',
         model: 'Toyota Avanza 1.3 G (2022)',
         region: 'Kab. Nias',
         pokok: 1250000,
@@ -1131,458 +968,153 @@
         swdkllj: 143000,
         total: 2218000
       },
-      totals: {
-        rkudProvinsi: 1250000,
-        rkudOpsen: 825000
-      },
-      selectedMicroservice: 1,
-      apiLogs: [],
-      slaSecondsRemaining: 71 * 3600 + 59 * 60 + 45
+      fleetSample: [
+        { plate: 'BK 8001 XA', type: 'Truk Box Logistik', region: 'Kota Medan', total: 3420000 },
+        { plate: 'BK 8002 XA', type: 'Truk Tangki', region: 'Kab. Deli Serdang', total: 3650000 },
+        { plate: 'BB 9104 YA', type: 'Kendaraan Niaga', region: 'Kab. Nias', total: 2890000 },
+        { plate: 'BK 8115 XB', type: 'Truk Angkutan Barang', region: 'Kota Pematangsiantar', total: 3310000 },
+        { plate: 'BB 9220 YB', type: 'Kendaraan Niaga', region: 'Kab. Tapanuli Tengah', total: 2950000 },
+        { plate: '+145 Unit Lainnya', type: '120 Truk & 30 Niaga', region: '33 Kab/Kota Sumut', total: 481330000 }
+      ],
+      slaSeconds: 71 * 3600 + 59 * 60
     };
 
-    const microservicesData = [
-      { id: 1, code: '01', name: 'Omnichannel Gateway (68 KB Lite)', status: 'AKTIF • 68 KB', desc: 'Kompresi Brotli & Edge Caching untuk jaringan 2G/EDGE Wilayah 3T.' },
-      { id: 2, code: '02', name: 'Orkestrator 3 Pilar Samsat', status: 'AKTIF • 3 PILAR', desc: 'Sinkronisasi real-time Bapenda Prov. Sumut, Regident Polri, dan Jasa Raharja.' },
-      { id: 3, code: '03', name: 'Verify-Only Dukcapil (0 Byte Storage)', status: '0 BYTE RAW', desc: 'Validasi biner (Valid/Cocok) via SHA-256 tanpa menyimpan NIK/KTP mentah.' },
-      { id: 4, code: '04', name: 'Analitik AI & Deteksi KTMDU', status: 'ETIKA AI PATUH', desc: 'Segmentasi piutang KTMDU tanpa face recognition & 100% verifikasi pemeriksa ASN.' },
-      { id: 5, code: '05', name: 'Brankas Kriptografis (AES-256 + KMS & BSrE)', status: 'BSrE-BSSN', desc: 'Enkripsi tingkat kolom AES-256, rotasi kunci KMS 30 hari, & TTE e-TBPKP.' },
-      { id: 6, code: '06', name: 'Pusat Pembayaran SNAP BI (0% MDR)', status: 'MDR Rp0', desc: 'Interoperabilitas QRIS Dinamis & Virtual Account Bank Sumut bebas biaya admin.' },
-      { id: 7, code: '07', name: 'Mesin Split-Payment & Buku Besar SAP', status: 'PFK Rp0 <= H+1', desc: 'Pemisahan otomatis Asas Bruto: 100% RKUD Provinsi & Opsen PKB 66% ke 33 RKUD.' },
-      { id: 8, code: '08', name: 'Dasbor Antarpemerintah (33 Kab/Kota & BPK RI)', status: 'AUDIT READY', desc: 'Transparansi penerimaan Opsen real-time bagi 33 Kab/Kota & jejak audit BPK RI.' }
-    ];
-
-    const labScenariosData = [
-      {
-        id: 1,
-        title: 'Skenario 01 — Akses Jaringan 2G/EDGE & Zero MDR',
-        desc: 'Validasi payload Portal Lite 68 KB (< 100 KB) di Kepulauan Nias & pembayaran SNAP BI dengan potongan Rp0 (0,00%).',
-        badgeText: 'LOLOS VERIFIKASI (68 KB | MDR 0%)',
-        status: 'pending'
-      },
-      {
-        id: 2,
-        title: 'Skenario 02 — Penerbitan e-TBPKP TTE & Pelunasan Utang PFK <= H+1',
-        desc: 'Validasi tanda tangan elektronik BSrE-BSSN (1m 42d <= 2m) & auto-split Opsen 66% ke 33 RKUD dengan Utang PFK = Rp0.',
-        badgeText: 'LOLOS VERIFIKASI (TTE Valid | PFK Rp0)',
-        status: 'pending'
-      },
-      {
-        id: 3,
-        title: 'Skenario 03 — Blokir Mandiri Kendaraan Terjual & Tiket Koreksi',
-        desc: 'Isolasi piutang fiktif KTMDU via blokir mandiri & penerbitan tiket koreksi dengan SLA <= 3 hari kerja.',
-        badgeText: 'LOLOS VERIFIKASI (KTMDU Terisolasi)',
-        status: 'pending'
-      },
-      {
-        id: 4,
-        title: 'Skenario 04 — Pembayaran Kolektif Armada 150 Unit (Bulk VA)',
-        desc: 'Autentikasi NIB / OSS-RBA, checkout 150 kendaraan via Bulk VA SNAP BI, & unduh massal e-TBPKP TTE.',
-        badgeText: 'LOLOS VERIFIKASI (150 Unit | 1 Batch)',
-        status: 'pending'
-      },
-      {
-        id: 5,
-        title: 'Skenario 05 — Uji Penetrasi UU PDP, API Wire Tap & Chaos Failover',
-        desc: 'Verifikasi 0 Byte data mentah warga tersimpan, 0 Modul Face Recognition, serta RTO <= 15 menit & RPO = 0.',
-        badgeText: 'LOLOS VERIFIKASI (Zero Leak | RPO 0)',
-        status: 'pending'
-      }
-    ];
-
-    // =========================================================================
-    // HELPER FUNCTIONS
-    // =========================================================================
-    function formatRupiah(num) {
-      return 'Rp' + num.toLocaleString('id-ID');
+    function formatRupiah(amount) {
+      return 'Rp' + amount.toLocaleString('id-ID');
     }
 
-    function getWIBTime() {
-      const now = new Date();
-      return now.toTimeString().split(' ')[0] + ' WIB';
-    }
-
-    function generatePseudoHash(seed) {
-      const chars = '0123456789abcdef';
-      let hash = '';
-      let val = 0;
-      for (let i = 0; i < seed.length; i++) {
-        val = (val * 31 + seed.charCodeAt(i)) % 1000000007;
-      }
-      for (let i = 0; i < 64; i++) {
-        val = (val * 1664525 + 1013904223) % 4294967296;
-        hash += chars[val % 16];
-      }
-      return hash;
-    }
-
-    function showPhoneToast(msg) {
-      const toast = document.getElementById('phone-toast');
-      const text = document.getElementById('phone-toast-text');
-      text.textContent = msg;
+    function showToast(title, msg) {
+      const toast = document.getElementById('app-toast');
+      document.getElementById('app-toast-title').textContent = title;
+      document.getElementById('app-toast-msg').textContent = msg;
       toast.classList.remove('hidden');
-      clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => {
+      clearTimeout(window._toastTimeout);
+      window._toastTimeout = setTimeout(() => {
         toast.classList.add('hidden');
-      }, 4200);
+      }, 4500);
     }
 
-    function hidePhoneToast() {
-      document.getElementById('phone-toast').classList.add('hidden');
+    function hideToast() {
+      document.getElementById('app-toast').classList.add('hidden');
     }
 
     // =========================================================================
-    // API WIRE TAP & TELEMETRY UPDATER
+    // ACCESSIBILITY & OFFLINE SIMULATION CONTROLS
     // =========================================================================
-    function pushApiLog({ moduleId, endpoint, latencyMs, payloadObj, eventLabel }) {
-      const ts = getWIBTime();
-      const idempKey = 'IDEMP-SUMUT-' + Math.floor(100000 + Math.random() * 900000);
-      const enrichedPayload = {
-        protokol: 'TLS 1.3 mTLS (Mutual Authentication)',
-        timestamp: ts,
-        idempotency_key: idempKey,
-        kepatuhan_uu_pdp: {
-          penyimpanan_identitas_mentah: '0 Bytes',
-          metode_verifikasi: 'Verify-Only (Hash SHA-256)',
-          status_dukcapil: 'Valid / Cocok',
-          modul_face_recognition: 0
-        },
-        ...payloadObj
-      };
-
-      const entry = {
-        id: Date.now() + Math.random(),
-        moduleId,
-        endpoint,
-        latencyMs,
-        ts,
-        label: eventLabel,
-        json: JSON.stringify(enrichedPayload, null, 2)
-      };
-
-      appState.apiLogs.unshift(entry);
-      if (appState.apiLogs.length > 15) appState.apiLogs.pop();
-
-      appState.selectedMicroservice = moduleId;
-      renderMicroservices();
-      renderApiLogViewer(entry);
-      updateApiHistoryDropdown();
-
-      const syncBanner = document.getElementById('last-sync-event');
-      syncBanner.textContent = `Sinkron: ${eventLabel} (${ts})`;
-    }
-
-    function renderApiLogViewer(entry) {
-      if (!entry) return;
-      document.getElementById('wiretap-method').textContent = entry.endpoint;
-      document.getElementById('wiretap-status').textContent = `200 OK • ${entry.latencyMs} ms`;
-      document.getElementById('wiretap-timestamp').textContent = entry.ts;
-      const jsonEl = document.getElementById('wiretap-json');
-      jsonEl.textContent = entry.json;
-      jsonEl.classList.remove('flash-update');
-      void jsonEl.offsetWidth;
-      jsonEl.classList.add('flash-update');
-    }
-
-    function updateApiHistoryDropdown() {
-      const sel = document.getElementById('api-history-select');
-      sel.innerHTML = appState.apiLogs.map((log, idx) =>
-        `<option value="${idx}">[${log.ts.replace(' WIB','')}] ${log.label}</option>`
-      ).join('');
-    }
-
-    function selectApiLogFromHistory() {
-      const idx = parseInt(document.getElementById('api-history-select').value, 10);
-      if (appState.apiLogs[idx]) {
-        renderApiLogViewer(appState.apiLogs[idx]);
+    function toggleLargeText() {
+      state.largeText = !state.largeText;
+      const htmlEl = document.documentElement;
+      const label = document.getElementById('text-size-label');
+      if (state.largeText) {
+        htmlEl.classList.add('large-text-mode');
+        label.textContent = 'Ukuran Teks: Besar (Ramah Lansia)';
+        showToast('Teks Diperbesar', 'Ukuran tulisan diperbesar agar lebih nyaman dibaca.');
+      } else {
+        htmlEl.classList.remove('large-text-mode');
+        label.textContent = 'Ukuran Teks: Normal';
+        showToast('Teks Normal', 'Ukuran tulisan dikembalikan ke standar.');
       }
     }
 
-    function clearApiLogs() {
-      appState.apiLogs = [];
-      pushApiLog({
-        moduleId: 1,
-        endpoint: 'GET /api/v1/health/heartbeat',
-        latencyMs: 14,
-        eventLabel: 'Log Dibersihkan • Health Check',
-        payloadObj: { status: 'SEHAT', payload_aktif_kb: appState.is2GLite ? 68 : 310 }
-      });
-    }
+    function toggleOfflineSimulation() {
+      state.offlineMode = !state.offlineMode;
+      const badge = document.getElementById('signal-status-badge');
+      const dot = document.getElementById('signal-dot');
+      const sigLabel = document.getElementById('signal-label');
+      const btnText = document.getElementById('offline-btn-text');
+      const banner = document.getElementById('offline-banner');
+      const bannerTitle = document.getElementById('offline-banner-title');
+      const bannerDesc = document.getElementById('offline-banner-desc');
+      const syncAction = document.getElementById('offline-sync-action');
+      const payBtn = document.getElementById('btn-citizen-pay');
 
-    function renderMicroservices() {
-      const grid = document.getElementById('microservices-grid');
-      grid.innerHTML = microservicesData.map(m => {
-        const isSelected = m.id === appState.selectedMicroservice;
-        return `
-          <div onclick="selectMicroserviceCard(${m.id})"
-               class="cursor-pointer rounded-xl p-3 border transition-all ${
-                 isSelected
-                   ? 'bg-emerald-500/15 border-emerald-400 shadow-lg shadow-emerald-950/50'
-                   : 'bg-[#0B132B] border-slate-700/80 hover:border-slate-500'
-               }">
-            <div class="flex items-center justify-between mb-1">
-              <span class="text-[11px] font-mono-code font-extrabold ${isSelected ? 'text-emerald-300' : 'text-amber-400'}">
-                MODUL ${m.code}
-              </span>
-              <span class="text-[10px] font-mono-code px-1.5 py-0.5 rounded ${
-                isSelected ? 'bg-emerald-500 text-slate-950 font-bold' : 'bg-slate-800 text-slate-300'
-              }">
-                ${m.status}
-              </span>
-            </div>
-            <div class="text-xs font-bold text-white leading-snug mb-1">${m.name}</div>
-            <p class="text-[11px] text-slate-400 leading-tight">${m.desc}</p>
-          </div>
-        `;
-      }).join('');
-    }
+      if (state.offlineMode) {
+        badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400/50 text-amber-300 font-semibold';
+        dot.className = 'w-2 h-2 rounded-full bg-amber-400';
+        sigLabel.textContent = 'Sinyal Terputus (Mode Offline)';
+        btnText.textContent = 'Pulihkan Sinyal Internet';
+        banner.classList.remove('hidden');
+        bannerTitle.textContent = 'Mode Offline Aktif — Transaksi Tetap Aman di Perangkat Anda';
+        bannerDesc.textContent = 'Saat sinyal internet terputus, pembayaran Anda disimpan sementara secara aman dan akan dikirim otomatis begitu sinyal kembali.';
+        syncAction.classList.add('hidden');
+        payBtn.innerHTML = `<span>Simpan ke Antrean Offline — ${formatRupiah(state.citizen.total)}</span>`;
+        showToast('Simulasi Sinyal Putus', 'Mode Offline aktif. Anda tetap bisa mencatat transaksi dengan aman.');
+      } else {
+        badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/40 text-emerald-300 font-semibold';
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
+        sigLabel.textContent = 'Sinyal 2G/EDGE Aman (68 KB)';
+        btnText.textContent = 'Simulasi Sinyal Putus (Mode Offline)';
+        payBtn.innerHTML = `<span>Bayar Sekarang — ${formatRupiah(state.citizen.total)}</span>`;
 
-    function selectMicroserviceCard(id) {
-      appState.selectedMicroservice = id;
-      const mod = microservicesData.find(m => m.id === id);
-      renderMicroservices();
-      pushApiLog({
-        moduleId: id,
-        endpoint: `GET /api/v1/telemetry/modul-${mod.code}`,
-        latencyMs: 19,
-        eventLabel: `Inspeksi Modul ${mod.code}`,
-        payloadObj: {
-          modul_aktif: mod.name,
-          status_isolasi: 'Fault-Isolated Circuit Breaker Aktif',
-          keterangan: mod.desc
-        }
-      });
-    }
-
-    // =========================================================================
-    // SAP ACCRUAL JOURNAL & SPLIT-PAYMENT UPDATER (TAB 2)
-    // =========================================================================
-    function updateSapLedger({ refCode, tnkb, region, pokok, opsen, swdkllj, total, channel }) {
-      appState.totals.rkudProvinsi += pokok;
-      appState.totals.rkudOpsen += opsen;
-
-      document.getElementById('total-rkud-prov').textContent = formatRupiah(appState.totals.rkudProvinsi);
-      document.getElementById('total-rkud-opsen').textContent = formatRupiah(appState.totals.rkudOpsen);
-      document.getElementById('opsen-distribution-list').innerHTML = `
-        <div>• ${region} (Terbaru): <span class="font-mono-code text-amber-300">${formatRupiah(opsen)}</span></div>
-        <div>• Akumulasi 33 RKUD Kab/Kota: <span class="font-mono-code text-emerald-300">${formatRupiah(appState.totals.rkudOpsen)} (&lt;= H+1)</span></div>
-      `;
-
-      document.getElementById('sap-journal-ref').textContent = `Ref Transaksi: ${refCode} (${tnkb} • ${channel})`;
-
-      const tbody = document.getElementById('sap-journal-tbody');
-      tbody.innerHTML = `
-        <tr class="hover:bg-slate-800/40">
-          <td class="py-2 px-2 text-emerald-400 font-bold">1. Penerimaan Bruto</td>
-          <td class="py-2 px-2 text-slate-200">1.1.01.01 Kas di RKUD Provinsi Sumatera Utara (100% Bruto)</td>
-          <td class="py-2 px-2 text-right text-emerald-300 font-bold">${formatRupiah(pokok + opsen)}</td>
-          <td class="py-2 px-2 text-right text-slate-500">-</td>
-        </tr>
-        <tr class="hover:bg-slate-800/40">
-          <td class="py-2 px-2 text-slate-400"></td>
-          <td class="py-2 px-2 text-slate-300">4.1.01.01 Pendapatan PKB Provinsi — LRA (Lapis B)</td>
-          <td class="py-2 px-2 text-right text-slate-500">-</td>
-          <td class="py-2 px-2 text-right text-white">${formatRupiah(pokok)}</td>
-        </tr>
-        <tr class="hover:bg-slate-800/40">
-          <td class="py-2 px-2 text-slate-400"></td>
-          <td class="py-2 px-2 text-amber-300">2.1.04.02 Utang PFK — Opsen PKB 66% (${region})</td>
-          <td class="py-2 px-2 text-right text-slate-500">-</td>
-          <td class="py-2 px-2 text-right text-amber-300">${formatRupiah(opsen)}</td>
-        </tr>
-        <tr class="bg-emerald-950/30">
-          <td class="py-2 px-2 text-amber-400 font-bold">2. Auto-Split &lt;= H+1</td>
-          <td class="py-2 px-2 text-amber-300">2.1.04.02 Utang PFK — Opsen PKB 66% (Pelunasan 33 RKUD)</td>
-          <td class="py-2 px-2 text-right text-amber-300 font-bold">${formatRupiah(opsen)}</td>
-          <td class="py-2 px-2 text-right text-slate-500">-</td>
-        </tr>
-        <tr class="bg-emerald-950/30">
-          <td class="py-2 px-2 text-emerald-400 font-bold">Lapis C Selesai</td>
-          <td class="py-2 px-2 text-emerald-300">1.1.01.02 Transfer Keluar ke RKUD ${region} (Utang PFK = Rp0)</td>
-          <td class="py-2 px-2 text-right text-slate-500">-</td>
-          <td class="py-2 px-2 text-right text-emerald-300 font-bold">${formatRupiah(opsen)}</td>
-        </tr>
-      `;
-
-      // Update Audit Hash Chain
-      const prevHash = document.getElementById('audit-curr-hash').textContent;
-      const newHash = generatePseudoHash(refCode + tnkb + Date.now());
-      document.getElementById('audit-prev-hash').textContent = prevHash.slice(0, 18) + '...';
-      document.getElementById('audit-curr-hash').textContent = newHash.slice(0, 22) + '...';
-      document.getElementById('audit-idemp-key').textContent = 'IDEMP-' + refCode;
-      document.getElementById('audit-ts').textContent = getWIBTime();
-    }
-
-    // =========================================================================
-    // LEFT PANE: MODE SWITCHING & INTERACTIONS
-    // =========================================================================
-    function switchMode(mode) {
-      appState.activeMode = mode;
-      ['A', 'B', 'C'].forEach(m => {
-        const btn = document.getElementById(`btn-mode-${m}`);
-        const view = document.getElementById(`view-mode-${m}`);
-        if (m === mode) {
-          btn.className = 'mode-pill py-2 px-2 rounded-xl text-xs font-bold transition-all text-center bg-emerald-500 text-slate-950 shadow';
-          view.classList.remove('hidden');
+        if (state.offlineQueue.length > 0) {
+          banner.classList.remove('hidden');
+          bannerTitle.textContent = 'Sinyal Internet Kembali Tersedia!';
+          bannerDesc.textContent = `Terdapat ${state.offlineQueue.length} transaksi yang tersimpan saat offline dan siap disinkronkan.`;
+          syncAction.classList.remove('hidden');
+          document.getElementById('offline-count').textContent = state.offlineQueue.length;
         } else {
-          btn.className = 'mode-pill py-2 px-2 rounded-xl text-xs font-bold transition-all text-center text-slate-300 hover:bg-slate-800';
-          view.classList.add('hidden');
+          banner.classList.add('hidden');
         }
-      });
-
-      const modeTag = document.getElementById('phone-mode-tag');
-      if (mode === 'A') {
-        modeTag.textContent = appState.is2GLite ? 'Portal Lite 68 KB' : 'Standar 4G (310 KB)';
-        pushApiLog({
-          moduleId: 1,
-          endpoint: 'GET /portal-lite/wajib-pajak-individu',
-          latencyMs: 28,
-          eventLabel: 'Mode A: Wajib Pajak Individu',
-          payloadObj: { kanal: 'Portal Web Lite', payload_kb: appState.is2GLite ? 68 : 310, zero_password: true }
-        });
-      } else if (mode === 'B') {
-        modeTag.textContent = 'Agen BUMDes 3T';
-        pushApiLog({
-          moduleId: 5,
-          endpoint: 'POST /api/v1/bumdes/session-init',
-          latencyMs: 34,
-          eventLabel: 'Mode B: Agen BUMDes 3T Aktif',
-          payloadObj: {
-            titik_layanan: 'BUMDesa Maju Bersama — Kab. Nias Selatan',
-            regulasi: 'Pasal 115 PP No. 35/2023',
-            status_agen: 'TITIK TERIMA RESMI (DILARANG MENAGIH TUNAI / PUNGUTAN)',
-            data_masking: 'AKTIF (NIK & Nama Tersamarkan)'
-          }
-        });
-      } else if (mode === 'C') {
-        modeTag.textContent = 'Armada Korporasi';
-        pushApiLog({
-          moduleId: 6,
-          endpoint: 'POST /api/v1/corporate/oss-rba-auth',
-          latencyMs: 39,
-          eventLabel: 'Mode C: Portal Armada Korporasi',
-          payloadObj: {
-            nib_oss_rba: '9120300481922',
-            perusahaan: 'PT Trans Sumatera Logistik Nusantara',
-            jumlah_armada_batch: 150,
-            kanal_pembayaran: 'Bulk Virtual Account SNAP BI (0% MDR)'
-          }
-        });
+        showToast('Sinyal Internet Pulih', 'Koneksi terhubung kembali dengan stabil.');
       }
     }
 
-    function toggleNetworkMode() {
-      appState.is2GLite = !appState.is2GLite;
-      const btn = document.getElementById('toggle-network-btn');
-      const sigText = document.getElementById('phone-signal-text');
-      const sigIcon = document.getElementById('phone-signal-icon');
-      const phonePayload = document.getElementById('phone-payload-badge');
-      const litePill = document.getElementById('lite-status-pill');
-      const modeTag = document.getElementById('phone-mode-tag');
-      const telVal = document.getElementById('telemetry-payload-val');
-      const telSub = document.getElementById('telemetry-payload-sub');
-
-      if (appState.is2GLite) {
-        btn.textContent = '2G Lite Aktif';
-        btn.className = 'px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-emerald-600 text-white shadow-sm hover:bg-emerald-700 transition shrink-0';
-        sigText.textContent = '2G/EDGE (Nias)';
-        sigIcon.className = 'inline-block w-2 h-2 rounded-full bg-emerald-400';
-        phonePayload.textContent = '68 KB';
-        phonePayload.className = 'px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold';
-        litePill.textContent = '68 KB (32% di bawah batas 100 KB)';
-        litePill.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
-        if (appState.activeMode === 'A') modeTag.textContent = 'Portal Lite 68 KB';
-        telVal.textContent = '68 KB';
-        telSub.textContent = 'Lolos Batas <100 KB';
-        telSub.className = 'text-[11px] font-semibold text-emerald-400 mt-1';
-        showPhoneToast('Mode Lite 68 KB aktif — optimal untuk sinyal 2G/EDGE Kepulauan Nias.');
-      } else {
-        btn.textContent = '4G Standar (310 KB)';
-        btn.className = 'px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-amber-500 text-slate-950 shadow-sm hover:bg-amber-600 transition shrink-0';
-        sigText.textContent = '4G/LTE (Medan)';
-        sigIcon.className = 'inline-block w-2 h-2 rounded-full bg-sky-400';
-        phonePayload.textContent = '310 KB';
-        phonePayload.className = 'px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 font-bold';
-        litePill.textContent = '310 KB (Mode Grafis Standar 4G)';
-        litePill.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900';
-        if (appState.activeMode === 'A') modeTag.textContent = 'Standar 4G (310 KB)';
-        telVal.textContent = '310 KB';
-        telSub.textContent = 'Mode Standar 4G/LTE';
-        telSub.className = 'text-[11px] font-semibold text-amber-400 mt-1';
-        showPhoneToast('Beralih ke profil Jaringan Standar 4G (310 KB).');
-      }
-
-      pushApiLog({
-        moduleId: 1,
-        endpoint: 'PATCH /api/v1/gateway/bandwidth-profile',
-        latencyMs: 21,
-        eventLabel: appState.is2GLite ? 'Aktivasi Mode Lite 68 KB (2G/EDGE)' : 'Aktivasi Mode Standar 4G (310 KB)',
-        payloadObj: {
-          profil_jaringan: appState.is2GLite ? '2G/EDGE Kepulauan Nias (Lite)' : '4G/LTE Standar',
-          ukuran_payload_kb: appState.is2GLite ? 68 : 310,
-          ambang_batas_kb: 100,
-          status_efisiensi: appState.is2GLite ? '32% di bawah batas 100 KB' : 'Mode Standar'
-        }
-      });
-    }
-
-    function toggleOfflineMode() {
-      appState.isOfflineMode = !appState.isOfflineMode;
-      const btn = document.getElementById('toggle-offline-btn');
-      if (appState.isOfflineMode) {
-        btn.textContent = 'Offline Aktif';
-        btn.className = 'px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-amber-500 text-slate-950 shadow-sm transition shrink-0';
-        showPhoneToast('Mode Offline-First aktif. Transaksi disimpan terenkripsi di perangkat.');
-      } else {
-        btn.textContent = 'Nonaktif';
-        btn.className = 'px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-slate-200 text-slate-700 hover:bg-slate-300 transition shrink-0';
-        showPhoneToast('Koneksi online dipulihkan.');
-      }
-    }
-
-    function flushOfflineQueue() {
-      const count = appState.offlineQueue.length;
+    function syncOfflineTransactions() {
+      const count = state.offlineQueue.length;
       if (count === 0) return;
-      appState.offlineQueue.forEach(item => {
-        updateSapLedger(item);
-      });
-      appState.offlineQueue = [];
-      document.getElementById('offline-queue-banner').classList.add('hidden');
-      document.getElementById('offline-queue-count').textContent = '0';
-      showPhoneToast(`${count} transaksi offline berhasil disinkronkan tanpa duplikasi!`);
+      const lastTx = state.offlineQueue[count - 1];
+      state.offlineQueue = [];
+      document.getElementById('offline-banner').classList.add('hidden');
+      updateCertificateView(lastTx);
+      switchSubMenu1(2);
+      showToast('Sinkronisasi Berhasil', `${count} transaksi offline telah diproses lunas dan e-TBPKP resmi terbit.`);
+    }
 
-      pushApiLog({
-        moduleId: 7,
-        endpoint: 'POST /api/v1/offline-sync/batch-flush',
-        latencyMs: 47,
-        eventLabel: `Sinkronisasi ${count} Antrean Offline-First`,
-        payloadObj: {
-          jumlah_transaksi_tersinkron: count,
-          validasi_idempotency: '100% Lolos (0 Duplikasi)',
-          rpo_status: '0 Transaksi Hilang'
+    // =========================================================================
+    // ROLE TAB & SUB-MENU NAVIGATION
+    // =========================================================================
+    function switchRoleTab(tabNumber) {
+      [1, 2, 3].forEach(num => {
+        const btn = document.getElementById(`role-tab-${num}`);
+        const sec = document.getElementById(`section-role-${num}`);
+        if (num === tabNumber) {
+          btn.className = 'px-4 py-2.5 rounded-xl text-sm font-bold transition-all flex items-center justify-center gap-2 bg-emerald-500 text-slate-950 shadow';
+          sec.classList.remove('hidden');
+        } else {
+          btn.className = 'px-4 py-2.5 rounded-xl text-sm font-bold transition-all flex items-center justify-center gap-2 text-slate-200 hover:bg-slate-800';
+          sec.classList.add('hidden');
         }
       });
     }
 
-    function switchSubTabA(tab) {
-      appState.activeSubTabA = tab;
-      ['bayar', 'etbpkp', 'blokir'].forEach(t => {
-        const btn = document.getElementById(`subtab-A-${t}`);
-        const panel = document.getElementById(`panel-A-${t}`);
-        if (t === tab) {
-          btn.className = 'subtab-A py-1.5 px-2 rounded-lg text-xs font-bold bg-white text-slate-900 shadow-sm';
+    function switchSubMenu1(subNumber) {
+      [1, 2, 3, 4].forEach(num => {
+        const btn = document.getElementById(`subnav-${num}`);
+        const panel = document.getElementById(`subpanel-${num}`);
+        const badge = btn.querySelector('span:first-child');
+        if (num === subNumber) {
+          btn.className = 'p-4 rounded-2xl border-2 border-[#0B132B] bg-[#0B132B] text-white text-left shadow-md transition-all';
+          badge.className = 'w-7 h-7 rounded-lg bg-emerald-500 text-slate-950 font-extrabold text-xs flex items-center justify-center';
+          btn.querySelector('p').className = 'text-xs text-slate-300 mt-0.5';
           panel.classList.remove('hidden');
         } else {
-          btn.className = 'subtab-A py-1.5 px-2 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900';
+          btn.className = 'p-4 rounded-2xl border border-slate-200 bg-white hover:border-slate-300 text-slate-800 text-left shadow-sm transition-all';
+          badge.className = 'w-7 h-7 rounded-lg bg-slate-100 text-slate-700 font-extrabold text-xs flex items-center justify-center';
+          btn.querySelector('p').className = 'text-xs text-slate-500 mt-0.5';
           panel.classList.add('hidden');
         }
       });
     }
 
-    function fillPresetA(preset) {
+    // =========================================================================
+    // TAB 1: WAJIB PAJAK PRIBADI LOGIC
+    // =========================================================================
+    function applyCitizenPreset(preset) {
       if (preset === 'nias') {
-        appState.currentVehicle = {
+        state.citizen = {
           nik: '1204011508880002',
-          tnkb: 'BB 1428 QA',
+          plate: 'BB 1428 QA',
+          ownerMasked: 'H****** Z*****',
           model: 'Toyota Avanza 1.3 G (2022)',
           region: 'Kab. Nias',
           pokok: 1250000,
@@ -1591,9 +1123,10 @@
           total: 2218000
         };
       } else {
-        appState.currentVehicle = {
+        state.citizen = {
           nik: '1271042205900007',
-          tnkb: 'BK 1945 SUM',
+          plate: 'BK 1945 SUM',
+          ownerMasked: 'R**** S********',
           model: 'Honda HR-V 1.5 SE (2023)',
           region: 'Kota Medan',
           pokok: 2400000,
@@ -1602,559 +1135,188 @@
           total: 4127000
         };
       }
-      document.getElementById('input-nik-A').value = appState.currentVehicle.nik;
-      document.getElementById('input-tnkb-A').value = appState.currentVehicle.tnkb;
-      verifyVehicleA();
+      document.getElementById('citizen-nik').value = state.citizen.nik;
+      document.getElementById('citizen-plate').value = state.citizen.plate;
+      checkCitizenBill();
     }
 
-    function verifyVehicleA() {
-      const nik = document.getElementById('input-nik-A').value.trim() || '1204011508880002';
-      const tnkb = document.getElementById('input-tnkb-A').value.trim().toUpperCase() || 'BB 1428 QA';
-      appState.currentVehicle.nik = nik;
-      appState.currentVehicle.tnkb = tnkb;
+    function checkCitizenBill() {
+      const nikVal = document.getElementById('citizen-nik').value.trim();
+      const plateVal = document.getElementById('citizen-plate').value.trim().toUpperCase();
 
-      const v = appState.currentVehicle;
-      document.getElementById('vehicle-model-A').textContent = v.model;
-      document.getElementById('vehicle-region-A').textContent = v.region;
-      document.getElementById('fee-pokok-A').textContent = formatRupiah(v.pokok);
-      document.getElementById('fee-opsen-A').textContent = formatRupiah(v.opsen);
-      document.getElementById('fee-swdkllj-A').textContent = formatRupiah(v.swdkllj);
-      document.getElementById('fee-total-A').textContent = formatRupiah(v.total);
-      document.getElementById('btn-pay-A').innerHTML = `<span>Bayar Sekarang — ${formatRupiah(v.total)}</span>`;
+      if (nikVal.length < 10 || !plateVal) {
+        showToast('Data Belum Lengkap', 'Mohon isi NIK (16 digit) dan Nomor Polisi kendaraan Anda.');
+        return;
+      }
 
-      showPhoneToast(`Dukcapil Valid / Cocok untuk ${tnkb} (0 Byte disimpan).`);
+      state.citizen.nik = nikVal;
+      state.citizen.plate = plateVal;
 
-      pushApiLog({
-        moduleId: 3,
-        endpoint: 'POST /api/v1/dukcapil/verify-only',
-        latencyMs: 38,
-        eventLabel: `Verify-Only NIK & TNKB (${tnkb})`,
-        payloadObj: {
-          tnkb: tnkb,
-          nik_hash_sha256: generatePseudoHash(nik).slice(0, 32) + '...',
-          orkestrator_3_pilar: ['Bapenda Prov. Sumut', 'Regident Polri', 'Jasa Raharja'],
-          rincian_tagihan: {
-            pokok_pkb_bruto: v.pokok,
-            opsen_pkb_66_persen: v.opsen,
-            swdkllj: v.swdkllj,
-            potongan_admin_mdr: 0,
-            total: v.total
-          }
-        }
-      });
+      const c = state.citizen;
+      document.getElementById('bill-region-pill').textContent = `Wilayah: ${c.region}`;
+      document.getElementById('bill-vehicle-title').textContent = `${c.model} — ${c.plate}`;
+      document.getElementById('bill-owner-masked').textContent = `Pemilik Terverifikasi: ${c.ownerMasked} • Masa Berlaku Pajak Tahunan`;
+      document.getElementById('bill-pokok').textContent = formatRupiah(c.pokok);
+      document.getElementById('bill-opsen-dest').textContent = `Langsung ke Kas Daerah (RKUD ${c.region})`;
+      document.getElementById('bill-opsen').textContent = formatRupiah(c.opsen);
+      document.getElementById('bill-swdkllj').textContent = formatRupiah(c.swdkllj);
+      document.getElementById('bill-total').textContent = formatRupiah(c.total);
+
+      const payBtn = document.getElementById('btn-citizen-pay');
+      payBtn.innerHTML = state.offlineMode
+        ? `<span>Simpan ke Antrean Offline — ${formatRupiah(c.total)}</span>`
+        : `<span>Bayar Sekarang — ${formatRupiah(c.total)}</span>`;
+
+      showToast('Tagihan Ditemukan', `Data NIK cocok dengan Dukcapil untuk kendaraan ${c.plate}.`);
     }
 
-    function selectChannelA(channel) {
-      appState.selectedChannelA = channel;
-      const qrisBtn = document.getElementById('channel-qris');
-      const vaBtn = document.getElementById('channel-va');
-      if (channel.includes('QRIS')) {
-        qrisBtn.className = 'py-2 px-2 rounded-xl border-2 border-emerald-600 bg-emerald-50 text-[11px] font-bold text-emerald-950 text-center';
-        vaBtn.className = 'py-2 px-2 rounded-xl border border-slate-300 bg-white text-[11px] font-bold text-slate-700 text-center';
+    function selectPaymentMethod(method) {
+      state.selectedPaymentMethod = method;
+      const qrisBtn = document.getElementById('pay-method-qris');
+      const vaBtn = document.getElementById('pay-method-va');
+      if (method.includes('QRIS')) {
+        qrisBtn.className = 'p-3.5 rounded-2xl border-2 border-emerald-600 bg-emerald-50/70 text-left transition flex items-center gap-3';
+        vaBtn.className = 'p-3.5 rounded-2xl border border-slate-300 bg-white hover:bg-slate-50 text-left transition flex items-center gap-3';
       } else {
-        vaBtn.className = 'py-2 px-2 rounded-xl border-2 border-emerald-600 bg-emerald-50 text-[11px] font-bold text-emerald-950 text-center';
-        qrisBtn.className = 'py-2 px-2 rounded-xl border border-slate-300 bg-white text-[11px] font-bold text-slate-700 text-center';
+        vaBtn.className = 'p-3.5 rounded-2xl border-2 border-emerald-600 bg-emerald-50/70 text-left transition flex items-center gap-3';
+        qrisBtn.className = 'p-3.5 rounded-2xl border border-slate-300 bg-white hover:bg-slate-50 text-left transition flex items-center gap-3';
       }
     }
 
-    function executePaymentA() {
-      const v = appState.currentVehicle;
-      const refCode = 'TRX-SUMUT-2026-' + Math.floor(10000 + Math.random() * 89999);
-      const txData = {
-        refCode,
-        tnkb: v.tnkb,
-        region: v.region,
-        pokok: v.pokok,
-        opsen: v.opsen,
-        swdkllj: v.swdkllj,
-        total: v.total,
-        channel: appState.selectedChannelA
-      };
+    function updateCertificateView(c) {
+      const regNum = 'ETBPKP-2026-SUMUT-' + Math.floor(10000 + Math.random() * 89999);
+      document.getElementById('cert-reg-number').textContent = `Nomor Register: ${regNum}`;
+      document.getElementById('cert-plate').textContent = c.plate;
+      document.getElementById('cert-owner').textContent = c.ownerMasked;
+      document.getElementById('cert-model').textContent = c.model;
+      document.getElementById('cert-channel').textContent = `${state.selectedPaymentMethod} (Admin Rp0)`;
+      document.getElementById('cert-pokok').textContent = formatRupiah(c.pokok);
+      document.getElementById('cert-opsen-label').textContent = `Opsen PKB 66% (RKUD ${c.region})`;
+      document.getElementById('cert-opsen').textContent = formatRupiah(c.opsen);
+      document.getElementById('cert-total').textContent = formatRupiah(c.total);
+    }
 
-      if (appState.isOfflineMode) {
-        appState.offlineQueue.push(txData);
-        document.getElementById('offline-queue-banner').classList.remove('hidden');
-        document.getElementById('offline-queue-count').textContent = appState.offlineQueue.length;
-        showPhoneToast('Disimpan di Antrean Offline Terenkripsi (AES-256).');
-        pushApiLog({
-          moduleId: 5,
-          endpoint: 'LOCAL_STORAGE /encrypted-offline-queue',
-          latencyMs: 8,
-          eventLabel: `Antrean Offline Terenkripsi (${v.tnkb})`,
-          payloadObj: {
-            status: 'Tersimpan di Antrean Offline Terenkripsi',
-            enkripsi: 'AES-256 + KMS Key',
-            total_tertunda: v.total
-          }
-        });
+    function submitCitizenPayment() {
+      const c = { ...state.citizen };
+      if (state.offlineMode) {
+        state.offlineQueue.push(c);
+        showToast('Tersimpan di Antrean Offline', `Pembayaran ${c.plate} aman tersimpan. Tekan "Pulihkan Sinyal Internet" di atas untuk menyinkronkan.`);
         return;
       }
 
-      // Update e-TBPKP Digital Receipt
-      const hash = generatePseudoHash(refCode + v.tnkb);
-      document.getElementById('etbpkp-reg-no').textContent = `No: ETBPKP-2026-SUMUT-${refCode.slice(-5)}`;
-      document.getElementById('etbpkp-tnkb').textContent = v.tnkb;
-      document.getElementById('etbpkp-total').textContent = formatRupiah(v.total);
-      document.getElementById('etbpkp-prov').textContent = formatRupiah(v.pokok);
-      document.getElementById('etbpkp-opsen').textContent = formatRupiah(v.opsen);
-      document.getElementById('etbpkp-hash').textContent = hash.slice(0, 42) + '...';
-
-      updateSapLedger(txData);
-      switchSubTabA('etbpkp');
-      showPhoneToast(`Pembayaran Lunas ${formatRupiah(v.total)} (MDR Rp0) • e-TBPKP Terbit!`);
-
-      pushApiLog({
-        moduleId: 7,
-        endpoint: 'POST /api/v1/snap-bi/settle-and-split',
-        latencyMs: 52,
-        eventLabel: `Bayar & Auto-Split ${v.tnkb} (${formatRupiah(v.total)})`,
-        payloadObj: {
-          kanal_snap_bi: appState.selectedChannelA,
-          potongan_admin_mdr: 'Rp0 (0,00%)',
-          asas_bruto_pp_12_2019: {
-            lapis_b_rkud_provinsi: v.pokok,
-            lapis_c_opsen_66_persen_rkud_kabkota: v.opsen,
-            tujuan_opsen: v.region,
-            saldo_akhir_utang_pfk: 'Rp0 (<= H+1)'
-          },
-          penerbitan_etbpkp: {
-            penandatangan: 'TTE BSrE-BSSN',
-            waktu_layanan: '1 Menit 42 Detik',
-            sha256_hash: hash
-          }
-        }
-      });
+      updateCertificateView(c);
+      switchSubMenu1(2);
+      showToast('Pembayaran Lunas (Admin Rp0)', `e-TBPKP digital resmi untuk ${c.plate} telah diterbitkan.`);
     }
 
-    function verifyBSrESignature() {
-      showPhoneToast('TTE BSrE-BSSN Terverifikasi Sah oleh Root CA BSSN.');
-      pushApiLog({
-        moduleId: 5,
-        endpoint: 'POST /api/v1/bsre-bssn/verify-signature',
-        latencyMs: 31,
-        eventLabel: 'Verifikasi TTE BSrE-BSSN e-TBPKP',
-        payloadObj: {
-          otoritas_sertifikat: 'Balai Sertifikasi Elektronik (BSrE) - BSSN',
-          status_dokumen: 'SAH & TIDAK TERMODIFIKASI (SHA-256 Cocok)',
-          penghematan_waktu: 'Pangkas 95% dari 35 menit menjadi <= 2 menit'
-        }
-      });
+    function downloadETBPKPPdf() {
+      showToast('Mengunduh e-TBPKP (PDF)', `Dokumen ${state.citizen.plate} bertanda tangan elektronik BSrE-BSSN berhasil diunduh.`);
     }
 
-    function submitSelfBlock() {
-      const tnkb = document.getElementById('blokir-tnkb').value.trim().toUpperCase() || 'BB 1428 QA';
-      const reason = document.getElementById('blokir-reason').value;
-      document.getElementById('blokir-result').classList.remove('hidden');
-      document.getElementById('vehicle-status-A').textContent = 'Diblokir Mandiri — Bebas Piutang Fiktif KTMDU';
-      showPhoneToast(`Blokir Mandiri ${tnkb} aktif — Piutang KTMDU diisolasi.`);
-
-      pushApiLog({
-        moduleId: 4,
-        endpoint: 'POST /api/v1/ktmdu/self-block-vehicle',
-        latencyMs: 41,
-        eventLabel: `Blokir Mandiri Kendaraan (${tnkb})`,
-        payloadObj: {
-          tnkb: tnkb,
-          alasan: reason,
-          status_ktmdu: 'TERISOLASI (Bebas Piutang Fiktif)',
-          verifikasi_akhir: 'Antrean Pemeriksa ASN (Human-in-the-Loop 100%)'
-        }
-      });
+    function verifyDocumentBSrE() {
+      showToast('Dokumen Terverifikasi Sah', 'Tanda Tangan Elektronik (TTE) BSrE-BSSN dinyatakan asli dan sah secara hukum.');
     }
 
-    function submitCorrectionTicket() {
-      const type = document.getElementById('koreksi-type').value;
-      const ticketId = 'TKT-SUMUT-2026-' + Math.floor(1000 + Math.random() * 8999);
-      document.getElementById('koreksi-ticket-id').textContent = ticketId;
-      appState.slaSecondsRemaining = 71 * 3600 + 59 * 60 + 59;
-      showPhoneToast(`Tiket ${ticketId} terkirim ke Pemeriksa ASN (SLA <= 3 Hari Kerja).`);
-
-      pushApiLog({
-        moduleId: 4,
-        endpoint: 'POST /api/v1/tickets/correction-njkb',
-        latencyMs: 36,
-        eventLabel: `Tiket Koreksi ${ticketId}`,
-        payloadObj: {
-          nomor_tiket: ticketId,
-          jenis_koreksi: type,
-          sla_target: '<= 3 Hari Kerja (72 Jam)',
-          tata_kelola_ai: '100% Verifikasi Pemeriksa ASN'
-        }
-      });
-    }
-
-    // Mode B Actions
-    function lookupBumdesCitizen() {
-      const tnkb = document.getElementById('bumdes-tnkb').value.trim().toUpperCase() || 'BB 2719 QA';
-      showPhoneToast(`Data warga untuk ${tnkb} ditampilkan dengan Data Masking.`);
-      pushApiLog({
-        moduleId: 3,
-        endpoint: 'POST /api/v1/bumdes/masked-lookup',
-        latencyMs: 33,
-        eventLabel: `Lookup BUMDes Tersamarkan (${tnkb})`,
-        payloadObj: {
-          titik_bumdes: 'BUMDesa Maju Bersama — Kab. Nias Selatan (3T)',
-          nik_masked: '1204**********02',
-          nama_masked: 'B*** S******',
-          kepatuhan: 'Pasal 115 PP No. 35/2023 (Data Masking Aktif)'
-        }
-      });
-    }
-
-    function payBumdesNonCash() {
-      const tnkb = document.getElementById('bumdes-tnkb').value.trim().toUpperCase() || 'BB 2719 QA';
-      document.getElementById('bumdes-receipt-status').innerHTML =
-        `<span class="font-bold text-emerald-700">Lunas Non-Tunai SNAP BI (Rp485.000 • MDR Rp0)</span> — Struk terenkripsi AES-256 & TTE BSrE terkirim!`;
-      updateSapLedger({
-        refCode: 'TRX-BUMDES-2026-' + Math.floor(1000 + Math.random() * 8999),
-        tnkb,
-        region: 'Kab. Nias Selatan',
-        pokok: 270000,
-        opsen: 178200,
-        swdkllj: 36800,
-        total: 485000,
-        channel: 'SNAP BI BUMDes Non-Tunai'
-      });
-      showPhoneToast('Pembayaran Non-Tunai BUMDes berhasil! Pungutan tunai Rp0.');
-
-      pushApiLog({
-        moduleId: 6,
-        endpoint: 'POST /api/v1/bumdes/non-cash-settlement',
-        latencyMs: 49,
-        eventLabel: `Bayar Non-Tunai BUMDes (${tnkb})`,
-        payloadObj: {
-          status_agen: 'TITIK TERIMA RESMI (DILARANG MENAGIH TUNAI / PUNGUTAN)',
-          regulasi: 'Pasal 115 PP No. 35/2023',
-          nominal_bruto: 485000,
-          pungutan_agen: 0,
-          struk_enkripsi: 'AES-256 + TTE BSrE-BSSN'
-        }
-      });
-    }
-
-    function triggerAntiPungliReport() {
-      showPhoneToast('Laporan 0 Pungli / Anti-Calo terkirim ke Inspektorat & BPK RI!');
-      pushApiLog({
-        moduleId: 8,
-        endpoint: 'POST /api/v1/integrity/anti-pungli-alert',
-        latencyMs: 25,
-        eventLabel: 'Sinyal Integritas: Kanal 0 Pungli / Anti-Calo',
-        payloadObj: {
-          kanal: 'Kanal Integritas BPK RI & Inspektorat Prov. Sumut',
-          lokasi_titik: 'BUMDesa Maju Bersama — Kec. Teluk Dalam, Kab. Nias Selatan',
-          dasar_hukum: 'Pasal 115 PP No. 35/2023',
-          status_perlindungan_pelapor: 'Terenkripsi End-to-End (Zero Identity Leak)'
-        }
-      });
-    }
-
-    // Mode C Actions
-    function payCorporateFleet() {
-      const btn = document.getElementById('btn-pay-fleet');
-      btn.innerHTML = '<span>Lunas Kolektif 150 Unit — Rp497.550.000 (Bulk VA)</span>';
-      btn.className = 'w-full py-3 px-3 rounded-xl bg-slate-900 text-emerald-400 font-extrabold text-xs shadow-lg transition';
-
-      updateSapLedger({
-        refCode: 'BATCH-150-SUMUT-' + Math.floor(100 + Math.random() * 899),
-        tnkb: '150 UNIT ARMADA',
-        region: '33 Kab/Kota Sumut (Batch)',
-        pokok: 285000000,
-        opsen: 188100000,
-        swdkllj: 24450000,
-        total: 497550000,
-        channel: 'Bulk VA SNAP BI (0% MDR)'
-      });
-
-      showPhoneToast('Checkout 150 unit armada sukses via Bulk VA SNAP BI (MDR Rp0)!');
-
-      pushApiLog({
-        moduleId: 7,
-        endpoint: 'POST /api/v1/corporate/bulk-va-settlement',
-        latencyMs: 64,
-        eventLabel: 'Pembayaran Kolektif Armada 150 Unit (Rp497,55 Juta)',
-        payloadObj: {
-          nib_oss_rba: '9120300481922',
-          perusahaan: 'PT Trans Sumatera Logistik Nusantara',
-          jumlah_kendaraan: 150,
-          virtual_account: '88019-9120-3004-8192',
-          pokok_pkb_rkud_provinsi: 285000000,
-          opsen_pkb_66_persen_33_rkud: 188100000,
-          potongan_admin_mdr: 0,
-          saldo_utang_pfk_h_plus_1: 'Rp0'
-        }
-      });
-    }
-
-    function downloadBulkETBPKP() {
-      showPhoneToast('Mengunduh ZIP berisi 150 file e-TBPKP bertanda tangan BSrE-BSSN...');
-      pushApiLog({
-        moduleId: 5,
-        endpoint: 'GET /api/v1/corporate/bulk-etbpkp-zip',
-        latencyMs: 55,
-        eventLabel: 'Unduh Massal 150 File e-TBPKP TTE (ZIP)',
-        payloadObj: {
-          arsip: 'ETBPKP_BATCH_150_PT_TRANS_SUMATERA.zip',
-          jumlah_dokumen_tte: 150,
-          otoritas_tte: 'BSrE-BSSN',
-          integritas_sha256: '150/150 Valid'
-        }
-      });
-    }
-
-    function openFleetReconReport() {
-      document.getElementById('fleet-recon-box').classList.remove('hidden');
-      showPhoneToast('Laporan Rekonsiliasi Audit-Trail Korporasi ditampilkan.');
-      pushApiLog({
-        moduleId: 8,
-        endpoint: 'GET /api/v1/corporate/audit-reconciliation',
-        latencyMs: 29,
-        eventLabel: 'Laporan Rekonsiliasi Audit-Trail Korporasi',
-        payloadObj: {
-          batch_id: 'BATCH-150-SUMUT',
-          total_bruto_tersetor: 497550000,
-          selisih_rekonsiliasi: 0,
-          status_audit: 'Siap Pemeriksaan BPK RI & SPT Badan'
-        }
-      });
-    }
-
-    // =========================================================================
-    // RIGHT PANE: TAB NAVIGATION & CHAOS SIMULATOR
-    // =========================================================================
-    function switchRightTab(tabNum) {
-      appState.activeRightTab = tabNum;
-      [1, 2, 3, 4].forEach(n => {
-        const btn = document.getElementById(`rtab-btn-${n}`);
-        const panel = document.getElementById(`rtab-panel-${n}`);
-        if (n === tabNum) {
-          btn.className = 'rtab-btn py-2.5 px-3 rounded-xl text-xs font-bold text-left sm:text-center bg-emerald-500 text-slate-950 shadow transition';
-          panel.classList.remove('hidden');
-        } else {
-          btn.className = 'rtab-btn py-2.5 px-3 rounded-xl text-xs font-bold text-left sm:text-center text-slate-300 hover:bg-slate-800 transition';
-          panel.classList.add('hidden');
-        }
-      });
-    }
-
-    function simulateChaos(type) {
-      const box = document.getElementById('chaos-status-box');
-      const headline = document.getElementById('chaos-headline');
-      const rtoBadge = document.getElementById('chaos-rto-badge');
-      const detail = document.getElementById('chaos-detail');
-      const telVal = document.getElementById('telemetry-sla-val');
-      const telBadge = document.getElementById('telemetry-sla-badge');
-
-      if (type === 'normal') {
-        box.className = 'bg-[#070D1F] border border-emerald-500/40 rounded-xl p-3.5 space-y-1.5 text-xs';
-        headline.className = 'font-extrabold text-emerald-400';
-        headline.textContent = 'Status Infrastruktur: Seluruh Klaster Multi-Region Aktif & Sehat';
-        rtoBadge.className = 'font-mono-code text-[11px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold';
-        rtoBadge.textContent = 'RTO <= 15 Menit • RPO = 0';
-        detail.textContent = 'Circuit Breaker Siaga • Antrean Idempoten Persisten Aktif • Ketersediaan API SLA: 99,9% Terjaga.';
-        telVal.textContent = '99,9% | RTO <= 15m';
-        telBadge.className = 'text-[10px] font-mono-code px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-400 font-bold';
-        telBadge.textContent = 'NORMAL';
+    function submitVehicleBlock() {
+      const plate = document.getElementById('block-plate').value.trim().toUpperCase() || 'BB 1428 QA';
+      const checked = document.getElementById('block-confirm-check').checked;
+      if (!checked) {
+        showToast('Konfirmasi Diperlukan', 'Silakan centang pernyataan pelaporan terlebih dahulu.');
         return;
       }
+      const card = document.getElementById('block-status-card');
+      const desc = document.getElementById('block-status-desc');
+      desc.textContent = `Kendaraan ${plate} telah ditandai berpindah tangan. NIK Anda terlindungi dari penerbitan tagihan pajak fiktif (KTMDU).`;
+      card.classList.remove('hidden');
+      showToast('Blokir Mandiri Berhasil', `Status blokir untuk ${plate} telah aktif.`);
+    }
 
-      const scenarios = {
-        pdn: {
-          title: 'FAILOVER AKTIF: Pusat Data Nasional (PDN) Utama Mati -> Dialihkan ke DRC Multi-Region',
-          rto: '48 Detik (Target <= 15 Menit — TERPENUHI)',
-          desc: 'Circuit Breaker & Multi-Region Failover Aktif | RPO: 0 Transaksi Hilang (Replikasi Sinkron) | API SLA: 99,9% Terjaga.'
-        },
-        bank: {
-          title: 'CIRCUIT BREAKER AKTIF: Koneksi Bank / SNAP BI Terputus -> Antrean Idempoten Persisten',
-          rto: '32 Detik (Target <= 15 Menit — TERPENUHI)',
-          desc: 'Seluruh transaksi masuk ke Dead-Letter Retry Queue terenkripsi AES-256 | RPO: 0 Transaksi Hilang | Auto-Settlement saat pulih.'
-        },
-        regident: {
-          title: 'DEGRADASI TERKENDALI: API Regident Polri Terputus -> Cache Terverifikasi & Rekonsiliasi Asinkron',
-          rto: '19 Detik (Target <= 15 Menit — TERPENUHI)',
-          desc: 'Modul 02 terisolasi (Fault-Isolated) tanpa menjatuhkan Modul 06/07 | RPO: 0 Transaksi Hilang | Ketersediaan API SLA: 99,9%.'
-        }
-      };
-
-      const sc = scenarios[type];
-      box.className = 'bg-[#070D1F] border border-amber-400 rounded-xl p-3.5 space-y-1.5 text-xs flash-update';
-      headline.className = 'font-extrabold text-amber-300';
-      headline.textContent = sc.title;
-      rtoBadge.className = 'font-mono-code text-[11px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold';
-      rtoBadge.textContent = 'RTO: ' + sc.rto;
-      detail.textContent = sc.desc;
-      telVal.textContent = 'FAILOVER | RTO 48d';
-      telBadge.className = 'text-[10px] font-mono-code px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 font-bold';
-      telBadge.textContent = 'RPO = 0';
-
-      pushApiLog({
-        moduleId: 2,
-        endpoint: `POST /api/v1/chaos-drill/inject-${type}`,
-        latencyMs: 48,
-        eventLabel: `Chaos Failover (${type.toUpperCase()}) -> RPO = 0`,
-        payloadObj: {
-          insiden_simulasi: sc.title,
-          rto_terukur: sc.rto,
-          rpo_terukur: '0 Transaksi Hilang (Antrean Idempoten Persisten)',
-          ketersediaan_api_sla: '99,9% Terjaga'
-        }
-      });
+    function submitCorrectionRequest() {
+      const cat = document.getElementById('corr-category').value;
+      const ticketNo = 'TKT-SUMUT-2026-' + Math.floor(1000 + Math.random() * 8999);
+      document.getElementById('corr-ticket-no').textContent = `Nomor Tiket: ${ticketNo}`;
+      document.getElementById('corr-ticket-summary').textContent = `Kategori: ${cat}`;
+      state.slaSeconds = 71 * 3600 + 59 * 60;
+      showToast('Permohonan Terkirim', `Tiket ${ticketNo} diteruskan ke Petugas ASN dengan target selesai maksimal 3 hari kerja.`);
     }
 
     // =========================================================================
-    // TAB 4: 5-SCENARIO LAB TEST RUNNER (TABEL 13)
+    // TAB 2: AGEN BUMDES (WILAYAH 3T) LOGIC
     // =========================================================================
-    function renderLabScenarios() {
-      const container = document.getElementById('lab-scenarios-list');
-      container.innerHTML = labScenariosData.map(sc => {
-        let statusHtml = `<span class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 font-mono-code text-[11px] font-bold">SIAP UJI</span>`;
-        let borderClass = 'border-slate-700/80 bg-[#0B132B]';
-
-        if (sc.status === 'running') {
-          statusHtml = `<span class="px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-300 font-mono-code text-[11px] font-bold animate-pulse">MENGUJI...</span>`;
-          borderClass = 'border-amber-400 bg-[#0B132B]';
-        } else if (sc.status === 'passed') {
-          statusHtml = `<span class="px-2.5 py-1 rounded-lg bg-emerald-500 text-slate-950 font-mono-code text-[11px] font-extrabold shadow">${sc.badgeText}</span>`;
-          borderClass = 'border-emerald-500/60 bg-emerald-950/20';
-        }
-
-        return `
-          <div onclick="runSingleLabScenario(${sc.id})" class="cursor-pointer rounded-xl p-3.5 border ${borderClass} transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div class="space-y-1">
-              <div class="text-xs sm:text-sm font-extrabold text-white">${sc.title}</div>
-              <p class="text-xs text-slate-300">${sc.desc}</p>
-            </div>
-            <div class="shrink-0 self-start sm:self-center">
-              ${statusHtml}
-            </div>
-          </div>
-        `;
-      }).join('');
+    function lookupBumdesBill() {
+      const plate = document.getElementById('bumdes-plate-input').value.trim().toUpperCase() || 'BB 2719 QA';
+      document.getElementById('bumdes-vehicle-info').textContent = `Honda Supra X 125 (${plate}) • Kab. Nias Selatan`;
+      showToast('Data Warga Ditemukan', `Tagihan untuk ${plate} ditampilkan dengan penyamaran identitas demi privasi warga.`);
     }
 
-    function executeScenarioSideEffects(id) {
-      if (id === 1) {
-        switchMode('A');
-        if (!appState.is2GLite) toggleNetworkMode();
-        fillPresetA('nias');
-      } else if (id === 2) {
-        switchMode('A');
-        executePaymentA();
-      } else if (id === 3) {
-        switchMode('A');
-        switchSubTabA('blokir');
-        submitSelfBlock();
-      } else if (id === 4) {
-        switchMode('C');
-        payCorporateFleet();
-      } else if (id === 5) {
-        simulateChaos('pdn');
-      }
+    function confirmBumdesPayment() {
+      const banner = document.getElementById('bumdes-receipt-banner');
+      banner.classList.remove('hidden');
+      showToast('Pembayaran Non-Tunai Berhasil', 'Bukti bayar digital resmi terkirim ke warga tanpa pungutan tambahan.');
     }
 
-    function runSingleLabScenario(id) {
-      const sc = labScenariosData.find(s => s.id === id);
-      if (!sc) return;
-      sc.status = 'running';
-      renderLabScenarios();
-
-      setTimeout(() => {
-        executeScenarioSideEffects(id);
-        sc.status = 'passed';
-        renderLabScenarios();
-      }, 350);
-    }
-
-    function runAllLabScenarios() {
-      const btn = document.getElementById('btn-run-all-labs');
-      btn.disabled = true;
-      btn.classList.add('opacity-70');
-
-      labScenariosData.forEach(s => s.status = 'pending');
-      renderLabScenarios();
-
-      labScenariosData.forEach((sc, index) => {
-        setTimeout(() => {
-          sc.status = 'running';
-          renderLabScenarios();
-        }, index * 550);
-
-        setTimeout(() => {
-          executeScenarioSideEffects(sc.id);
-          sc.status = 'passed';
-          renderLabScenarios();
-
-          if (index === labScenariosData.length - 1) {
-            btn.disabled = false;
-            btn.classList.remove('opacity-70');
-            switchRightTab(4);
-            showPhoneToast('Seluruh 5 Skenario Uji Lab Tabel 13 LOLOS VERIFIKASI!');
-          }
-        }, index * 550 + 420);
-      });
+    function reportPungliBumdes() {
+      showToast('Laporan Integritas Terkirim', 'Pengaduan 0 Pungli / Anti-Calo telah diteruskan ke Tim Pengawas Bapenda & Inspektorat.');
     }
 
     // =========================================================================
-    // LIVE CLOCK & SLA COUNTDOWN TIMER
+    // TAB 3: ARMADA KORPORASI LOGIC
     // =========================================================================
-    function startTimers() {
-      setInterval(() => {
-        const now = new Date();
-        const hh = String(now.getHours()).padStart(2, '0');
-        const mm = String(now.getMinutes()).padStart(2, '0');
-        document.getElementById('phone-clock').textContent = `${hh}:${mm}`;
+    function renderFleetTable(filterText = '') {
+      const tbody = document.getElementById('fleet-table-tbody');
+      const query = filterText.toLowerCase().trim();
+      const filtered = state.fleetSample.filter(item =>
+        item.plate.toLowerCase().includes(query) ||
+        item.type.toLowerCase().includes(query) ||
+        item.region.toLowerCase().includes(query)
+      );
 
-        if (appState.slaSecondsRemaining > 0) {
-          appState.slaSecondsRemaining--;
-          const h = Math.floor(appState.slaSecondsRemaining / 3600);
-          const m = Math.floor((appState.slaSecondsRemaining % 3600) / 60);
-          const s = appState.slaSecondsRemaining % 60;
-          const fmt = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
-          const el = document.getElementById('sla-countdown');
-          if (el) el.textContent = `SLA <= 3 Hari Kerja (${fmt})`;
-        }
-      }, 1000);
+      tbody.innerHTML = filtered.map(item => `
+        <tr class="hover:bg-slate-50 transition">
+          <td class="py-3 px-3.5 font-extrabold text-[#0B132B]">${item.plate}</td>
+          <td class="py-3 px-3.5 text-slate-700">${item.type}</td>
+          <td class="py-3 px-3.5 text-slate-600">${item.region}</td>
+          <td class="py-3 px-3.5 text-right font-bold text-slate-900">${formatRupiah(item.total)}</td>
+        </tr>
+      `).join('');
+    }
+
+    function filterFleetTable() {
+      const val = document.getElementById('fleet-search-input').value;
+      renderFleetTable(val);
+    }
+
+    function submitCorporatePayment() {
+      const btn = document.getElementById('btn-fleet-pay');
+      btn.textContent = 'Lunas Kolektif 150 Unit — Rp497.550.000 (Gratis Admin)';
+      btn.className = 'w-full py-4 px-5 rounded-2xl bg-[#0B132B] text-emerald-400 font-extrabold text-base shadow transition';
+      document.getElementById('corporate-recon-card').classList.remove('hidden');
+      showToast('Pembayaran Kolektif Lunas', '150 unit kendaraan perusahaan lunas sekaligus via Bulk Virtual Account Bank Sumut.');
+    }
+
+    function downloadCorporateZip() {
+      showToast('Mengunduh Arsip ZIP', '150 file e-TBPKP bertanda tangan elektronik BSrE-BSSN berhasil diunduh.');
+    }
+
+    function toggleCorporateRecon() {
+      const card = document.getElementById('corporate-recon-card');
+      card.classList.toggle('hidden');
     }
 
     // =========================================================================
-    // INITIALIZATION ON LOAD
+    // INITIALIZATION
     // =========================================================================
     window.addEventListener('DOMContentLoaded', () => {
-      renderMicroservices();
-      renderLabScenarios();
-
-      // Populate initial SAP ledger with sample Nias transaction
-      updateSapLedger({
-        refCode: 'TRX-SUMUT-2026-88412',
-        tnkb: 'BB 1428 QA',
-        region: 'Kab. Nias',
-        pokok: 1250000,
-        opsen: 825000,
-        swdkllj: 143000,
-        total: 2218000,
-        channel: 'QRIS Dinamis (SNAP BI)'
-      });
-      // Reset baseline totals so initial display matches single sample transaction
-      appState.totals.rkudProvinsi = 1250000;
-      appState.totals.rkudOpsen = 825000;
-      document.getElementById('total-rkud-prov').textContent = formatRupiah(1250000);
-      document.getElementById('total-rkud-opsen').textContent = formatRupiah(825000);
-
-      // Initial API Wire Tap log
-      pushApiLog({
-        moduleId: 3,
-        endpoint: 'POST /api/v1/samsat/verify-only-bootstrap',
-        latencyMs: 36,
-        eventLabel: 'Inisialisasi HORAS-Tax (2G Lite 68 KB)',
-        payloadObj: {
-          platform: 'HORAS-Tax — Bapenda Provinsi Sumatera Utara',
-          interoperabilitas: ['SPBE Nasional', 'SIGNAL', 'Pusat Data Nasional (PDN)', 'SNAP BI'],
-          payload_portal_lite: '68 KB (32% di bawah batas 100 KB)',
-          asas_bruto_pp_12_2019: 'Lapis A (Rp89,50 M) Terisolasi dari Lapis B & C',
-          saldo_utang_pfk: 'Rp0 (<= H+1)'
+      renderFleetTable();
+      setInterval(() => {
+        if (state.slaSeconds > 0) {
+          state.slaSeconds--;
+          const hours = Math.floor(state.slaSeconds / 3600);
+          const mins = Math.floor((state.slaSeconds % 3600) / 60);
+          const el = document.getElementById('corr-sla-timer');
+          if (el) el.textContent = `Sisa Waktu: ${hours} Jam ${mins} Menit`;
         }
-      });
-
-      startTimers();
+      }, 1000);
     });
   </script>
 </body>
